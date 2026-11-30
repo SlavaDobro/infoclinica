@@ -125,34 +125,55 @@ const bodyFragment = /* glsl */ `
     #include <colorspace_fragment>
   }`;
 
-const organFragment = /* glsl */ `
-  uniform vec3 uTint; uniform vec3 uIdle; uniform float uOn; uniform float uVessel; uniform vec4 uFade; uniform float uSolid;
+/** Невыбранный орган: едва заметный силуэт */
+const ghostFragment = /* glsl */ `
+  uniform vec3 uIdle; uniform float uOn;
   varying vec3 vNormal; varying vec3 vView; varying vec3 vPos; varying float vShade;
   void main() {
+    vec3 n = normalize(vNormal);
+    float rim = pow(1.0 - max(dot(n, normalize(vView)), 0.0), 3.0);
+    float wrap = clamp((dot(n, normalize(vec3(-0.5, 0.72, 0.62))) + 0.35) / 1.35, 0.0, 1.0);
+    float ends = (1.0 - smoothstep(6.45, 6.9, vPos.y)) * smoothstep(-0.5, 0.15, vPos.y);
+    float alpha = (0.07 + rim * 0.34) * ends * (1.0 - uOn);
+    if (alpha < 0.004) discard;
+    gl_FragColor = vec4(mix(uIdle, vec3(1.0), 0.35 * wrap), alpha);
+    #include <colorspace_fragment>
+  }`;
+
+/**
+ * Выбранный орган проявляется волной от середины. Рисуется в два прохода: глубина, затем
+ * цвет с прозрачностью. Порядок слоёв при этом не меняется, поэтому ничего не мигает.
+ */
+const organFragment = /* glsl */ `
+  uniform vec3 uTint; uniform float uOn; uniform float uVessel; uniform vec4 uFade; uniform float uSolid;
+  uniform vec3 uCenter; uniform float uRadius;
+  varying vec3 vNormal; varying vec3 vView; varying vec3 vPos; varying float vShade;
+  void main() {
+    float far = clamp(distance(vPos, uCenter) / uRadius, 0.0, 1.0);
+    float shown = smoothstep(0.0, 1.0, uOn * 1.7 - far * 0.7);
+    float ends = smoothstep(uFade.x, uFade.y, vPos.y) * (1.0 - smoothstep(uFade.z, uFade.w, vPos.y)) * (1.0 - uVessel * smoothstep(0.85, 1.35, abs(vPos.x)));
+    #ifdef DEPTH_ONLY
+      if (shown * ends < 0.3) discard;
+      gl_FragColor = vec4(0.0);
+      return;
+    #endif
+    if (shown * ends < 0.004) discard;
     vec3 n = normalize(vNormal);
     vec3 v = normalize(vView);
     vec3 key = normalize(vec3(-0.5, 0.72, 0.62));
     vec3 side = normalize(vec3(0.9, 0.1, 0.35));
-    float facing = max(dot(n, v), 0.0);
-    float rim = pow(1.0 - facing, 3.0);
+    float rim = pow(1.0 - max(dot(n, v), 0.0), 3.0);
     float wrap = clamp((dot(n, key) + 0.35) / 1.35, 0.0, 1.0);
-    float fill = max(dot(n, side), 0.0);
-    float spec = pow(max(dot(n, normalize(key + v)), 0.0), 64.0);
-    float sheen = pow(max(dot(n, normalize(key + v)), 0.0), 12.0);
+    float half_ = max(dot(n, normalize(key + v)), 0.0);
     float shade = mix(0.42, 1.0, vShade);
     // В тени ткань теплее и темнее, на свету светлее: похоже на живую, а не на пластик
-    vec3 deep = uTint * uTint * 0.9;
-    vec3 lit = mix(deep, uTint * 1.08, wrap) * shade;
-    lit += uTint * vec3(0.55, 0.7, 1.0) * fill * 0.28 * shade;
-    lit += vec3(1.0, 0.96, 0.95) * (spec * 0.38 + sheen * 0.1) * shade;
+    vec3 lit = mix(uTint * uTint * 0.9, uTint * 1.08, wrap) * shade;
+    lit += uTint * vec3(0.55, 0.7, 1.0) * max(dot(n, side), 0.0) * 0.28 * shade;
+    lit += vec3(1.0, 0.96, 0.95) * (pow(half_, 64.0) * 0.38 + pow(half_, 12.0) * 0.1) * shade;
     lit = mix(lit, vec3(0.72, 0.83, 1.0), rim * 0.38);
-    vec3 idle = mix(uIdle, vec3(1.0), 0.35 * wrap);
-    float whole = (1.0 - smoothstep(6.45, 6.9, vPos.y)) * smoothstep(-0.5, 0.15, vPos.y);
-    float lone = smoothstep(uFade.x, uFade.y, vPos.y) * (1.0 - smoothstep(uFade.z, uFade.w, vPos.y));
-    float ends = mix(whole, lone, uOn) * (1.0 - uVessel * smoothstep(0.85, 1.35, abs(vPos.x)));
-    float alpha = mix(0.07 + rim * 0.34, uSolid + (1.0 - uSolid) * rim, uOn) * ends;
-    if (alpha < 0.01) discard;
-    gl_FragColor = vec4(mix(idle, lit, uOn), alpha);
+    // Кромка волны светлее, пока орган проявляется
+    lit = mix(lit, vec3(0.62, 0.78, 1.0), (1.0 - shown) * 0.6);
+    gl_FragColor = vec4(lit, (uSolid + (1.0 - uSolid) * rim) * ends * shown);
     #include <colorspace_fragment>
   }`;
 
@@ -218,6 +239,26 @@ const shadowFragment = /* glsl */ `
 
 const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const toward = (value: number, goal: number, step: number) => (value < goal ? Math.min(goal, value + step) : Math.max(goal, value - step));
+
+/** Критически затухающая пружина: мягко трогается и мягко останавливается */
+class Spring {
+  velocity = 0;
+  constructor(
+    public value: number,
+    private time = 0.36,
+  ) {}
+  step(goal: number, dt: number) {
+    const omega = 2 / this.time;
+    const x = omega * dt;
+    const decay = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+    const change = this.value - goal;
+    const temp = (this.velocity + omega * change) * dt;
+    this.velocity = (this.velocity - omega * temp) * decay;
+    this.value = goal + (change + temp) * decay;
+    return this.value;
+  }
+}
 
 export interface Callout {
   text: string;
@@ -244,13 +285,26 @@ export interface SceneOptions {
 }
 
 const BEAM_POINTS = 26;
+const BONE_GAIN = 0.4;
+
+interface Organ {
+  name: string;
+  lit: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
+  /** невидимый проход глубины */
+  depth: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> | null;
+  ghost: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
+  /** 0 скрыт, 1 показан; wait задерживает появление, чтобы органы шли друг за другом */
+  shown: number;
+  wait: number;
+  fade: THREE.Vector4;
+}
 
 export class UziScene {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
   private camera = new THREE.PerspectiveCamera(26, 1, 0.1, 100);
   private pivot = new THREE.Group();
-  private organs = new Map<string, THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>>();
+  private organs = new Map<string, Organ>();
   private fan: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
   private shadow: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
   private beam: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
@@ -259,7 +313,7 @@ export class UziScene {
   private next: Study | null = null;
   private open = 0;
   private sweep = 0;
-  private view = { target: new THREE.Vector3(0, 2.7, 0), distance: 15, yaw: 0.3 };
+  private view = { x: new Spring(0), y: new Spring(2.7), distance: new Spring(15), yaw: new Spring(0.3, 0.44) };
   private goal = { target: new THREE.Vector3(0, 2.7, 0), distance: 13, yaw: 0.3 };
   private pointer = new THREE.Vector2();
   private sway = new THREE.Vector2();
@@ -272,10 +326,15 @@ export class UziScene {
   private disposed = false;
   private observers: { disconnect(): void }[] = [];
   private shownCallouts = false;
+  private lastCallouts = '';
+  private hovered = 0;
+  private front = 0;
+  private ribs: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> | null = null;
+  private slow = 0;
 
   constructor(private options: SceneOptions) {
     this.still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.renderer = new THREE.WebGLRenderer({ canvas: options.canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+    this.renderer = new THREE.WebGLRenderer({ canvas: options.canvas, alpha: true, antialias: true, stencil: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.scene.add(this.pivot, this.camera);
 
@@ -335,47 +394,107 @@ export class UziScene {
     for (const [name, geometry] of parts) {
       if (name === 'body' || name === 'skeleton') {
         const bone = name === 'skeleton';
-        const make = (side: THREE.Side, gain: number, order: number) => {
+        const make = (side: THREE.Side, gain: number, order: number, over = false) => {
           const mesh = new THREE.Mesh(
             geometry,
             new THREE.ShaderMaterial({
               vertexShader: shellVertex,
               fragmentShader: bodyFragment,
-              uniforms: { uRim: { value: bone ? SKY : ACCENT }, uFill: { value: bone ? BONE : SKY }, uPower: { value: bone ? 1.1 : 2.1 }, uGain: { value: gain }, uBase: { value: bone ? 0.1 : 0.03 } },
+              uniforms: { uRim: { value: bone ? SKY : ACCENT }, uFill: { value: bone ? BONE : SKY }, uPower: { value: bone ? 1.1 : 2.1 }, uGain: { value: gain }, uBase: { value: bone ? (over ? 0.04 : 0.1) : 0.03 } },
               transparent: true,
               depthWrite: false,
               side,
+              stencilWrite: over,
+              stencilFunc: over ? THREE.EqualStencilFunc : THREE.AlwaysStencilFunc,
+              stencilRef: 1,
             }),
           );
           mesh.renderOrder = order;
           this.pivot.add(mesh);
+          return mesh;
         };
-        // Кости рисуются после выбранных органов: передние рёбра ложатся поверх, задние прячутся
-        if (bone) make(THREE.FrontSide, 0.4, 6);
-        else {
+        // Все кости лежат под органами, а передние рёбра повторяются поверх органа по его метке
+        if (bone) {
+          make(THREE.FrontSide, BONE_GAIN, 1.5);
+          this.ribs = make(THREE.FrontSide, 0, 4, true);
+        } else {
           make(THREE.BackSide, 0.28, 1);
           make(THREE.FrontSide, 0.95, 10);
         }
         continue;
       }
-      const mesh = new THREE.Mesh(
+      const glass = name === 'breasts';
+      const ball = geometry.boundingSphere!;
+      const uniforms = {
+        uTint: { value: new THREE.Color(TINT[name] ?? '#d8404e') },
+        uOn: { value: 0 },
+        uVessel: { value: VESSELS.has(name) ? 1 : 0 },
+        uFade: { value: new THREE.Vector4(...(FADE[name] ?? WHOLE)) },
+        uSolid: { value: glass ? 0.42 : 1 },
+        uCenter: { value: ball.center },
+        uRadius: { value: ball.radius },
+      };
+      // Ткань железы прозрачная: под ней видны протоки, глубину она не пишет
+      const depth = glass
+        ? null
+        : new THREE.Mesh(
+            geometry,
+            new THREE.ShaderMaterial({ vertexShader: shellVertex, fragmentShader: organFragment, defines: { DEPTH_ONLY: '' }, uniforms, transparent: true, colorWrite: false }),
+          );
+      const lit = new THREE.Mesh(
         geometry,
         new THREE.ShaderMaterial({
           vertexShader: shellVertex,
           fragmentShader: organFragment,
-          uniforms: { uTint: { value: new THREE.Color(TINT[name] ?? '#d8404e') }, uIdle: { value: SKY }, uOn: { value: 0 }, uVessel: { value: VESSELS.has(name) ? 1 : 0 }, uFade: { value: new THREE.Vector4(...(FADE[name] ?? WHOLE)) }, uSolid: { value: name === 'breasts' ? 0.42 : 1 } },
+          uniforms,
           transparent: true,
+          depthWrite: false,
+          stencilWrite: !glass, // по этой метке передние рёбра лягут поверх органа
+          stencilRef: 1,
+          stencilZPass: THREE.ReplaceStencilOp,
         }),
       );
-      mesh.name = name;
-      mesh.renderOrder = 4;
-      this.organs.set(name, mesh);
-      this.pivot.add(mesh);
+      lit.name = name;
+      lit.renderOrder = glass ? 5 : 3;
+      lit.visible = false;
+      if (depth) {
+        depth.renderOrder = 2;
+        depth.visible = false;
+        this.pivot.add(depth);
+      }
+      const ghost = new THREE.Mesh(
+        geometry,
+        new THREE.ShaderMaterial({
+          vertexShader: shellVertex,
+          fragmentShader: ghostFragment,
+          uniforms: { uIdle: { value: SKY }, uOn: { value: 0 } },
+          transparent: true,
+          depthWrite: false,
+        }),
+      );
+      ghost.name = name;
+      ghost.renderOrder = 1.6;
+      this.organs.set(name, { name, lit, depth, ghost, shown: 0, wait: 0, fade: new THREE.Vector4(...(FADE[name] ?? WHOLE)) });
+      this.pivot.add(lit, ghost);
     }
     this.ready = true;
     this.apply(this.study);
+    this.light(this.study);
+    // Шейдеры собираем заранее, иначе первый показ органа дёргается
+    for (const organ of this.organs.values()) {
+      organ.lit.visible = true;
+      if (organ.depth) organ.depth.visible = true;
+    }
+    await this.renderer.compileAsync(this.scene, this.camera);
+    if (this.disposed) return;
+    for (const organ of this.organs.values()) organ.lit.visible = false;
     this.options.onReady();
     this.wake();
+    // Остальные снимки догружаем в фоне, чтобы при выборе ничего не ждать
+    for (const study of studies) {
+      await this.texture(study).catch(() => undefined);
+      if (this.disposed) return;
+    }
   }
 
   private async texture(study: Study): Promise<void> {
@@ -387,15 +506,31 @@ export class UziScene {
     texture.generateMipmaps = false;
     texture.minFilter = THREE.LinearFilter;
     this.textures.set(study.id, texture);
+    this.renderer.initTexture(texture);
   }
 
   select(id: string) {
     const study = studies.find((item) => item.id === id);
     if (!study || study.id === (this.next ?? this.study).id) return;
-    this.next = study;
+    // Вернулись к тому, что ещё на экране: просто раскрываем снимок обратно
+    this.next = study.id === this.study.id ? null : study;
     void this.texture(study).then(() => this.wake());
     this.aim(study);
+    this.light(study);
     this.wake();
+  }
+
+  /** Очередь появления и границы растворения для нового выбора */
+  private light(study: Study) {
+    VIEW[study.id].organs.forEach((name, i) => {
+      const organ = this.organs.get(name);
+      if (!organ) return;
+      organ.wait = organ.shown > 0.02 || this.still ? 0 : 0.12 + i * 0.09;
+      const vessel = name === 'carotids' || name === 'jugular';
+      organ.fade.set(...(vessel && study.id === 'heart' ? HEART_FADE : (FADE[name] ?? WHOLE)));
+      // Орган ещё не виден: ставим границы сразу. Виден: они плавно доедут
+      if (organ.shown < 0.02) organ.lit.material.uniforms.uFade.value.copy(organ.fade);
+    });
   }
 
   private aim(study: Study) {
@@ -412,9 +547,6 @@ export class UziScene {
     this.next = null;
     this.sweep = this.still ? 1 : 0;
     this.aim(study);
-    for (const name of ['carotids', 'jugular']) {
-      this.organs.get(name)?.material.uniforms.uFade.value.set(...(study.id === 'heart' ? HEART_FADE : FADE[name]));
-    }
     const { angle, ratio } = study.fan;
     const u = this.fan.material.uniforms;
     u.uMap.value = texture;
@@ -440,7 +572,12 @@ export class UziScene {
   private onMove = (event: PointerEvent) => {
     const box = this.options.canvas.getBoundingClientRect();
     this.pointer.set(((event.clientX - box.left) / box.width) * 2 - 1, -(((event.clientY - box.top) / box.height) * 2 - 1));
-    this.options.canvas.style.cursor = this.hit() ? 'pointer' : '';
+    // Поиск органа под курсором дорогой: не чаще восьми раз в секунду и не во время перехода
+    const now = performance.now();
+    if (now - this.hovered > 120 && !this.next && this.open >= 1) {
+      this.hovered = now;
+      this.options.canvas.style.cursor = this.hit() ? 'pointer' : '';
+    }
     this.wake();
   };
   private onLeave = () => {
@@ -459,7 +596,7 @@ export class UziScene {
     if (!this.ready) return null;
     const ray = new THREE.Raycaster();
     ray.setFromCamera(this.pointer, this.camera);
-    const found = ray.intersectObjects([...this.organs.values()], false)[0];
+    const found = ray.intersectObjects([...this.organs.values()].map((organ) => organ.ghost), false)[0];
     if (!found) return null;
     const current = VIEW[this.study.id].organs.includes(found.object.name);
     if (current) return null;
@@ -474,50 +611,87 @@ export class UziScene {
 
   private frame = (now: number) => {
     this.raf = 0;
-    const dt = Math.min(0.05, (now - this.last) / 1000);
+    const real = (now - this.last) / 1000;
+    const dt = Math.min(0.05, real);
     this.last = now;
+    this.tune(real);
     this.time += dt;
     this.update(dt);
     this.renderer.render(this.scene, this.camera);
-    const moving = this.next !== null || this.open < 1 || this.sweep < 1 || this.view.target.distanceTo(this.goal.target) > 0.002;
+    const moving = this.next !== null || this.open < 1 || this.sweep < 1 || Math.abs(this.view.y.value - this.goal.target.y) > 0.002;
     if (this.visible && !this.disposed && (!this.still || moving)) this.raf = requestAnimationFrame(this.frame);
   };
 
+  /** Слабая видеокарта: снижаем разрешение, а не плавность */
+  private tune(real: number) {
+    if (real > 0.2) return; // вкладка была в фоне
+    this.slow = real > 0.026 ? this.slow + 1 : Math.max(0, this.slow - 1);
+    if (this.slow < 40) return;
+    this.slow = 0;
+    const ratio = this.renderer.getPixelRatio();
+    if (ratio > 1) {
+      this.renderer.setPixelRatio(Math.max(1, ratio - 0.5));
+      this.resize();
+    }
+  }
+
   private update(dt: number) {
-    const k = this.still ? 1 : 1 - Math.exp(-dt * 3.4);
-    this.view.target.lerp(this.goal.target, k);
-    this.view.distance = lerp(this.view.distance, this.goal.distance, k);
-    this.view.yaw = lerp(this.view.yaw, this.goal.yaw, k);
-    this.sway.lerp(this.still ? new THREE.Vector2() : this.pointer, 1 - Math.exp(-dt * 4));
+    const { view, goal } = this;
+    if (this.still) {
+      view.x.value = goal.target.x;
+      view.y.value = goal.target.y;
+      view.distance.value = goal.distance;
+      view.yaw.value = goal.yaw;
+    } else {
+      view.x.step(goal.target.x, dt);
+      view.y.step(goal.target.y, dt);
+      view.distance.step(goal.distance, dt);
+      view.yaw.step(goal.yaw, dt);
+      this.sway.lerp(this.pointer, 1 - Math.exp(-dt * 4));
+    }
 
     // Срез убирается, меняется и вынимается снова
     if (this.next) {
-      this.open = this.still ? 0 : Math.max(0, this.open - dt / 0.38);
+      this.open = this.still ? 0 : Math.max(0, this.open - dt / 0.36);
       if (this.open === 0 && this.textures.has(this.next.id)) this.apply(this.next);
-    } else if (this.ready) {
-      this.open = this.still ? 1 : Math.min(1, this.open + dt / 0.95);
-      if (this.open > 0.55) this.sweep = Math.min(1, this.sweep + dt / 0.9);
+    } else if (this.ready && (this.open > 0 || this.front > 0.5)) {
+      // Снимок вынимается, когда орган уже проявился
+      this.open = this.still ? 1 : Math.min(1, this.open + dt / 0.85);
+      if (this.open > 0.5) this.sweep = this.still ? 1 : Math.min(1, this.sweep + dt / 0.85);
     }
 
-    const lit = VIEW[(this.next ?? this.study).id].organs;
-    for (const [name, mesh] of this.organs) {
-      const on = mesh.material.uniforms.uOn;
-      on.value = this.still ? +lit.includes(name) : lerp(on.value, +lit.includes(name), 1 - Math.exp(-dt * 6));
-      // Ткань железы прозрачная: под ней видны протоки
-      const glass = name === 'breasts';
-      mesh.material.depthWrite = on.value > 0.5 && !glass;
-      mesh.renderOrder = on.value > 0.5 ? (glass ? 5 : 2) : 4;
+    const chosen = VIEW[(this.next ?? this.study).id].organs;
+    let front = 0;
+    for (const organ of this.organs.values()) {
+      const on = chosen.includes(organ.name);
+      if (this.still) organ.shown = +on;
+      else if (on && organ.wait > 0) organ.wait -= dt;
+      else organ.shown = toward(organ.shown, +on, dt / (on ? 0.8 : 0.5));
+      const u = organ.lit.material.uniforms;
+      const eased = organ.shown * organ.shown * (3 - 2 * organ.shown);
+      u.uOn.value = eased;
+      if (on) u.uFade.value.lerp(organ.fade, this.still ? 1 : 1 - Math.exp(-dt * 4.5));
+      organ.lit.visible = organ.shown > 0.001;
+      if (organ.depth) organ.depth.visible = organ.lit.visible;
+      if (on) front = Math.max(front, eased);
+      organ.ghost.material.uniforms.uOn.value = eased;
+      organ.ghost.visible = organ.shown < 0.999;
+    }
+    this.front = front;
+    if (this.ribs) {
+      this.ribs.material.uniforms.uGain.value = BONE_GAIN * front;
+      this.ribs.material.uniforms.uBase.value = 0.08 * front;
     }
 
     const wide = this.camera.aspect > 1.15;
-    const distance = this.view.distance * (wide ? 1.32 : 1.9);
-    this.camera.position.set(0, this.view.target.y + this.sway.y * 0.25, distance);
-    this.camera.lookAt(0, this.view.target.y, 0);
+    const distance = this.view.distance.value * (wide ? 1.32 : 1.9);
+    this.camera.position.set(0, this.view.y.value + this.sway.y * 0.25, distance);
+    this.camera.lookAt(0, this.view.y.value, 0);
     const tan = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
     // Тело левее центра, снимок справа. На узком экране тело сверху, снимок снизу
     const shift = wide ? -0.13 : 0;
     const lift = wide ? 0 : 0.46;
-    this.pivot.rotation.y = this.view.yaw + this.sway.x * 0.2 + (this.still ? 0 : Math.sin(this.time * 0.35) * 0.05);
+    this.pivot.rotation.y = this.view.yaw.value + this.sway.x * 0.2 + (this.still ? 0 : Math.sin(this.time * 0.35) * 0.05);
     this.pivot.position.x = shift * tan * distance * this.camera.aspect;
     this.pivot.position.y = lift * tan * distance;
     this.pivot.updateMatrixWorld();
@@ -552,8 +726,8 @@ export class UziScene {
     const u = this.fan.material.uniforms;
     u.uSweep.value = this.sweep;
     u.uTime.value = this.time;
-    u.uAlpha.value = Math.min(1, this.open * 5);
-    this.fan.visible = this.ready && this.open > 0.002;
+    u.uAlpha.value = THREE.MathUtils.smoothstep(t, 0.04, 0.3);
+    this.fan.visible = this.ready && t > 0.04;
 
     this.shadow.position.copy(pos).add(new THREE.Vector3(0, -scale * 0.1, -0.05));
     this.shadow.scale.set(scale * fanW * 0.62, scale * fanH * 0.66, 1);
@@ -590,6 +764,7 @@ export class UziScene {
     if (!show) {
       if (this.shownCallouts) this.options.onCallouts([], null);
       this.shownCallouts = false;
+      this.lastCallouts = '';
       return;
     }
     const { clientWidth: w, clientHeight: h } = this.options.canvas;
@@ -603,6 +778,9 @@ export class UziScene {
       const r = ratio + (1 - ratio) * vv;
       return { text, ...toScreen(r * Math.sin(a), top - r * Math.cos(a)) };
     });
+    const stamp = list.map((item) => `${Math.round(item.x * 2)},${Math.round(item.y * 2)}`).join();
+    if (stamp === this.lastCallouts) return;
+    this.lastCallouts = stamp;
     const left = toScreen(-Math.sin(angle), top - Math.cos(angle));
     const right = toScreen(Math.sin(angle), top - Math.cos(angle));
     this.options.onCallouts(list, {

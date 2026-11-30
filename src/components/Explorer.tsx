@@ -103,18 +103,24 @@ function drawCallouts(host: HTMLDivElement, list: Callout[], box: FanBox | null)
   const { middle } = box;
   const narrow = w < 700;
 
+  const key = `${narrow}:${list.map((item) => item.text).join()}`;
   // Первый кадр: создаём узлы, дальше только двигаем
-  if (host.childElementCount !== list.length * 2 || host.dataset.key !== list.map((item) => item.text).join()) {
-    host.dataset.key = list.map((item) => item.text).join();
+  if (host.childElementCount !== list.length * 2 || host.dataset.key !== key) {
+    host.dataset.key = key;
     host.replaceChildren(
       ...list.flatMap((item) => {
         const svg = document.createElementNS(NS, 'svg');
         svg.append(...['polyline', 'circle', 'text'].map((tag) => document.createElementNS(NS, tag)));
         const label = document.createElement('span');
-        label.textContent = item.text;
+        label.textContent = narrow ? `${list.indexOf(item) + 1}  ${item.text}` : item.text;
         return [svg, label];
       }),
     );
+    // Чтение ширины заставляет браузер пересчитать страницу, поэтому один раз
+    list.forEach((_, i) => {
+      const label = host.children[i * 2 + 1] as HTMLElement;
+      label.dataset.width = String(label.offsetWidth);
+    });
   }
 
   // Узкий экран: номера на снимке, расшифровка строкой под ним
@@ -122,11 +128,7 @@ function drawCallouts(host: HTMLDivElement, list: Callout[], box: FanBox | null)
     let x = 0;
     let line = 0;
     const gap = 18;
-    const widths = list.map((item, i) => {
-      const label = host.children[i * 2 + 1] as HTMLElement;
-      label.textContent = `${i + 1}  ${item.text}`;
-      return label.offsetWidth;
-    });
+    const widths = list.map((_, i) => Number((host.children[i * 2 + 1] as HTMLElement).dataset.width));
     list.forEach((item, i) => {
       if (x && x + widths[i] > w - 40) {
         x = 0;
@@ -168,7 +170,7 @@ function drawCallouts(host: HTMLDivElement, list: Callout[], box: FanBox | null)
     // Край сектора на этой высоте, чтобы подпись стояла сразу за ним
     const reach = Math.max(0.2, Math.min(1, (row.y - box.apex) / (box.corner - box.apex)));
     const edge = box.half * reach + 22;
-    const width = label.offsetWidth;
+    const width = Number(label.dataset.width);
     const anchor = row.side === 'right' ? Math.min(w - width - 12, middle + edge) : Math.max(12 + width, middle - edge);
     const start = row.side === 'right' ? anchor : anchor - width;
     label.style.transform = `translate(${start}px, ${row.y}px) translateY(-50%)`;
