@@ -1,20 +1,26 @@
 ---
 import '../styles/global.css';
 import AppBanner from '../components/AppBanner.astro';
-import { clinic, infoclinica } from '../config';
+import { infoclinica } from '../config';
+import CookieBar from '../portal/CookieBar.svelte';
+import HeaderAuth from '../portal/HeaderAuth.svelte';
 import { studies } from '../data/studies';
 import { url } from '../lib/url';
 
 interface Props {
   title: string;
   description: string;
+  /** показывать блок приложения внизу */
+  app?: boolean;
 }
-const { title, description } = Astro.props;
+const { title, description, app = true } = Astro.props;
 
 const nav = [
+  { href: url('/specialists/'), label: 'Специалисты' },
+  { href: url('/clinics/'), label: 'Клиники' },
+  { href: url('/prices/'), label: 'Услуги и цены' },
   { href: url('/uslugi/uzi/'), label: 'УЗИ' },
-  { href: url('/vrachi/uzist/'), label: 'Врач' },
-  { href: url('/online-zapis/'), label: 'Онлайн-запись' },
+  { href: url('/offers/'), label: 'Акции' },
 ];
 const path = Astro.url.pathname;
 ---
@@ -33,52 +39,78 @@ const path = Astro.url.pathname;
   </head>
   <body class="flex min-h-screen flex-col">
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-4">К содержанию</a>
-    <header class="sticky top-0 z-40 bg-white">
+    <header class="sticky top-0 z-40 bg-white print:hidden">
       <div class="wrap flex min-h-18 flex-wrap items-center gap-x-6 gap-y-1 py-3 lg:gap-x-9">
-        <a href={url('/uslugi/uzi/')} class="shrink-0" aria-label="Инфоклиника, на главную">
+        <a href={url('/')} class="shrink-0" aria-label="Инфоклиника, на главную">
           <img src={url('/logo.svg')} alt="Инфоклиника.ru" width="251" height="48" class="h-9 w-auto lg:h-11" />
         </a>
-        <nav class="order-3 flex w-full gap-x-6 font-semibold md:order-none md:w-auto" aria-label="Разделы">
+        <nav class="scroll-x order-3 -mx-4 w-[calc(100%+2rem)] gap-x-5 px-4 font-semibold whitespace-nowrap lg:order-none lg:mx-0 lg:w-auto lg:gap-x-6 lg:px-0" style="scrollbar-width: none" aria-label="Разделы">
           {
             nav.map((item) => (
-              <a
-                href={item.href}
-                aria-current={path === item.href ? 'page' : undefined}
-                class="py-1.5 text-mute hover:text-ink aria-[current]:text-link"
-              >
+              <a href={item.href} aria-current={path.startsWith(item.href) ? 'page' : undefined} class="py-1.5 text-mute hover:text-ink aria-[current]:text-link">
                 {item.label}
               </a>
             ))
           }
         </nav>
-        <div class="ml-auto flex items-center gap-6">
-          <a href={clinic.phoneHref} class="hidden font-semibold tabular-nums lg:block">{clinic.phone}</a>
-          <a href={infoclinica.host} target="_blank" rel="noopener" class="btn btn-book min-h-11 px-4 py-2 text-sm sm:px-6 sm:text-base">
-            <span class="sm:hidden">Войти</span><span class="hidden sm:inline">Вход в кабинет</span>
-          </a>
+        <div class="ml-auto flex items-center gap-3">
+          <a href={url('/booking/')} class="btn btn-line hidden min-h-11 px-5 py-2 xl:inline-flex">Записаться</a>
+          <HeaderAuth client:only="svelte">
+            <span slot="fallback" class="btn btn-book min-h-11 px-4 py-2 text-sm sm:px-6 sm:text-base">Войти</span>
+          </HeaderAuth>
         </div>
       </div>
     </header>
 
     <main id="main" class="flex-1">
       <slot />
-      <AppBanner />
+      {app && <AppBanner />}
     </main>
 
-    <footer class="bg-card">
-      <div class="wrap flex flex-wrap items-start justify-between gap-x-12 gap-y-6 py-10">
+    <footer class="bg-card print:hidden">
+      <div class="wrap grid gap-x-12 gap-y-8 py-10 lg:grid-cols-[auto_1fr_auto]">
         <div>
           <img src={url('/logo.svg')} alt="Инфоклиника.ru" width="251" height="48" class="h-9 w-auto" />
-          <p class="mt-4">
-            <a href={clinic.phoneHref} class="text-xl font-semibold tabular-nums">{clinic.phone}</a><br />
-            <span class="text-mute">{clinic.hours}</span>
-          </p>
+          <p class="mt-4 text-sm text-mute">Единый контактный центр</p>
+          <a href="tel:88003010363" class="text-xl font-semibold tabular-nums">8 800 301-03-63</a>
         </div>
-        <p class="max-w-[46ch] text-sm text-mute">
-          Тестовый стенд для проверки онлайн-записи. Врач, цены и телефон условные, снимки для иллюстрации. Имеются
-          противопоказания, нужна консультация специалиста.
-        </p>
+        <ul class="grid content-start gap-x-10 gap-y-1 sm:grid-cols-2 xl:grid-cols-3">
+          {
+            [
+              ['/booking/', 'Запись на приём'],
+              ['/specialists/', 'Специалисты'],
+              ['/clinics/', 'Клиники'],
+              ['/prices/', 'Услуги и цены'],
+              ['/offers/', 'Акции и предложения'],
+              ['/uslugi/uzi/', 'УЗИ'],
+              ['/vrachi/uzist/', 'Врач УЗИ'],
+              ['/online-zapis/', 'Виджет онлайн-записи'],
+              ['/faq/', 'Вопросы и ответы'],
+              ['/feedback/', 'Напишите нам'],
+              ['/employee/', 'Вход для сотрудников'],
+              ['/privacy/', 'Данные и оферта'],
+            ].map(([href, label]) => (
+              <li>
+                <a href={url(href)} class="inline-block py-1.5 hover:text-link">
+                  {label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="grid content-start gap-1">
+          <p class="text-sm text-mute">Приложение</p>
+          <a class="py-1 font-semibold hover:text-link" href="https://play.google.com/store/apps/details?id=ru.clinicainfo.medcabinet" target="_blank" rel="noopener">Google Play</a>
+          <a class="py-1 font-semibold hover:text-link" href="https://itunes.apple.com/us/app/infoklinika.ru/id1103725972" target="_blank" rel="noopener">App Store</a>
+          <a class="py-1 font-semibold hover:text-link" href="https://www.rustore.ru/catalog/app/ru.clinicainfo.medcabinet" target="_blank" rel="noopener">RuStore</a>
+          <a class="mt-3 py-1 hover:text-link" href="mailto:contact@infoclinica.ru">contact@infoclinica.ru</a>
+          <a class="py-1 hover:text-link" href="https://t.me/infoclinica" target="_blank" rel="noopener">Телеграм</a>
+        </div>
       </div>
+      <p class="wrap pb-6 text-sm text-mute">
+        Демо-портал. Вход, запись и оплата тестовые, данные хранятся в браузере. Имеются противопоказания, нужна
+        консультация специалиста.
+      </p>
       <details class="wrap pb-8 text-sm text-mute">
         <summary class="cursor-pointer">Авторы снимков и модели</summary>
         <p class="mt-3 max-w-[80ch]">
@@ -99,5 +131,6 @@ const path = Astro.url.pathname;
         <p class="mt-2">Модель тела на основе MakeHuman, CC0.</p>
       </details>
     </footer>
+    <CookieBar client:only="svelte" />
   </body>
 </html>

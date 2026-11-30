@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import Clinics from '../../portal/Clinics.svelte';
+---
+
+<Base title="Клиники" description="Адреса и часы работы клиник." app={false}>
+  <section class="wrap pb-16 sm:pb-24">
+    <Crumbs items={[{ title: 'Клиники' }]} />
+    <h1 class="mb-6">Клиники</h1>
+    <Clinics client:load />
+  </section>
+</Base>

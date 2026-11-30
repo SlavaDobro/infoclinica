@@ -1,0 +1,81 @@
+---
+import Base from '../layouts/Base.astro';
+import OfferCard from '../components/OfferCard.astro';
+import HomeAbout from '../portal/HomeAbout.svelte';
+import HomeSearch from '../portal/HomeSearch.svelte';
+import HomeWays from '../portal/HomeWays.svelte';
+import { departments, doctors, filials, media, offers } from '../portal/catalog';
+import { plural } from '../portal/format';
+import { url } from '../lib/url';
+import liver from '../assets/fans/kidneys.webp';
+---
+
+<Base title="Инфоклиника: запись к врачу и личный кабинет" description="Запись к врачу, онлайн консультации и личный кабинет пациента.">
+  <div class="wrap grid grid-cols-[minmax(0,1fr)] gap-14 pb-16 sm:gap-16 sm:pb-20">
+    <div>
+      <details class="note group mb-5">
+        <summary class="flex cursor-pointer items-center justify-between gap-4 font-semibold">Демо-портал для приложения Инфоклиники <span class="text-xl leading-none transition-transform group-open:rotate-45" aria-hidden="true">+</span></summary>
+        <p class="mt-2 max-w-[80ch]">Вход, регистрация, запись и оплата тестовые: данные остаются в вашем браузере и в клинику не уходят. Врачи, клиники и цены взяты из демо-базы.</p>
+      </details>
+      <HomeSearch client:load />
+      <div class="mt-8"><HomeWays client:load /></div>
+    </div>
+
+    <section>
+      <div class="flex flex-wrap items-baseline gap-x-6 gap-y-1">
+        <h2>Акции и предложения</h2>
+        <a class="link" href={url('/offers/')}>Смотреть все</a>
+      </div>
+      <ul class="scroll-x mt-5 pb-2" tabindex="0" aria-label="Акции, прокручиваются по горизонтали">
+        {offers.map((offer) => <li class="w-[min(22rem,82vw)] shrink-0 snap-start"><OfferCard offer={offer} /></li>)}
+      </ul>
+    </section>
+
+    <section>
+      <div class="flex flex-wrap items-baseline gap-x-6 gap-y-1">
+        <h2>Отделения</h2>
+        <a class="link" href={url('/specialists/')}>Все специалисты</a>
+      </div>
+      <ul class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          departments.map((item) => (
+            <li>
+              <a href={url(`/specialists/?department=${item.id}`)} class="flex h-full items-center gap-4 rounded-3xl bg-card p-4 hover:bg-soft">
+                {item.media && <img src={media(item.media)} alt="" loading="lazy" class="size-14 shrink-0 rounded-2xl bg-white object-cover" />}
+                <span class="min-w-0"><span class="block leading-tight font-semibold">{item.name}</span><span class="text-sm text-mute">{item.doctors} {plural(item.doctors, 'врач', 'врача', 'врачей')}</span></span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <a href={url('/uslugi/uzi/')} class="on-blue bubbles grid items-center gap-x-10 gap-y-4 rounded-4xl bg-accent p-7 text-white sm:grid-cols-[1fr_auto] sm:p-10">
+      <span>
+        <span class="block text-[clamp(1.7rem,1.3rem+1.6vw,2.6rem)] leading-tight font-semibold tracking-tight">УЗИ в объёме</span>
+        <span class="mt-3 block max-w-[46ch] text-lg">Посмотрите, что увидит врач: выберите орган на модели, и она покажет снимок, подготовку и цену.</span>
+        <span class="btn btn-white mt-6">Открыть модель</span>
+      </span>
+      <img src={liver.src} alt="" width="560" height="470" loading="lazy" class="mx-auto w-64 sm:w-80" />
+    </a>
+
+    <section>
+      <div class="flex flex-wrap items-baseline gap-x-6 gap-y-1"><h2>Клиники</h2><a class="link" href={url('/clinics/')}>Все клиники</a></div>
+      <ul class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          filials.map((item) => (
+            <li>
+              <a href={url(`/clinics/${item.key}/`)} class="block h-full overflow-hidden rounded-4xl bg-card hover:bg-soft">
+                <img src={media(item.media)} alt="" loading="lazy" class="aspect-[4/3] w-full object-cover" />
+                <span class="block p-5"><span class="block text-lg leading-tight font-semibold">{item.name}</span><span class="mt-1 block text-sm text-mute">{item.address}</span></span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="sr-only">{doctors.length} врачей</p>
+    </section>
+
+    <section><HomeAbout client:only="svelte" /></section>
+  </div>
+</Base>

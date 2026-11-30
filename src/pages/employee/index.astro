@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import Employee from '../../portal/Employee.svelte';
+---
+
+<Base title="Кабинет сотрудника" description="График, расписание и пациенты врача." app={false}>
+  <section class="wrap pb-16 sm:pb-24">
+    <Crumbs items={[{ title: 'Кабинет сотрудника' }]} />
+    
+    <Employee client:only="svelte" />
+  </section>
+</Base>

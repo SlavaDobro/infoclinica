@@ -1,0 +1,28 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Crumbs from '../../../components/Crumbs.astro';
+import { media, offers } from '../../../portal/catalog';
+import { rub } from '../../../portal/format';
+import { url } from '../../../lib/url';
+
+export const getStaticPaths = () => offers.map((offer) => ({ params: { id: String(offer.id) }, props: { offer } }));
+const { offer } = Astro.props;
+---
+
+<Base title={offer.title} description={offer.text || offer.title} app={false}>
+  <section class="wrap pb-16 sm:pb-24">
+    <Crumbs items={[{ title: 'Акции и предложения', href: url('/offers/') }, { title: offer.title }]} />
+    <div class="grid gap-x-10 gap-y-8 lg:grid-cols-2 lg:items-center">
+      {offer.media && <img src={media(offer.media)} alt="" class="aspect-[4/3] w-full rounded-4xl object-cover" />}
+      <div>
+        <h1>{offer.title}</h1>
+        {offer.text && <p class="mt-4 text-xl text-mute">{offer.text}</p>}
+        {offer.price && <p class="mt-6 text-4xl font-semibold tracking-tight">{`от ${rub(offer.price)}`}</p>}
+        <div class="mt-7 flex flex-wrap gap-3">
+          <a class="btn btn-book" href={url('/booking/?way=doctor')}>Записаться</a>
+          <a class="btn btn-line" href="tel:88003010363">8 800 301-03-63</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

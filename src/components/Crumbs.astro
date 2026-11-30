@@ -1,0 +1,19 @@
+---
+import { url } from '../lib/url';
+interface Props {
+  items: { title: string; href?: string }[];
+}
+const { items } = Astro.props;
+---
+
+<nav class="crumbs" aria-label="Вы здесь">
+  <a href={url('/')}>Главная</a>
+  {
+    items.map((item, i) => (
+      <>
+        <span aria-hidden="true">›</span>
+        {i === items.length - 1 ? <span aria-current="page">{item.title}</span> : <a href={item.href}>{item.title}</a>}
+      </>
+    ))
+  }
+</nav>

@@ -1,0 +1,494 @@
+[
+ {
+  "dcode": 30000004,
+  "name": "Сидоров Иван Иванович",
+  "media": null,
+  "about": "",
+  "online": false,
+  "rating": 8,
+  "marks": 6,
+  "places": [
+   {
+    "department": 21966,
+    "departmentName": "Гастроэнтерологическое",
+    "filial": "3-990000004",
+    "price": 2000,
+    "service": "Прием гастроэнтеролога первичный",
+    "badge": "",
+    "note": ""
+   },
+   {
+    "department": 16214,
+    "departmentName": "Неврология",
+    "filial": "3-990000004",
+    "price": 2000,
+    "service": "Прием гастроэнтеролога первичный",
+    "badge": "",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "dcode": 30000014,
+  "name": "Борщ Иван Иванович",
+  "media": "68909a8b5039ad551529cc97",
+  "about": "Краткое описание из МИС",
+  "online": true,
+  "rating": 8,
+  "marks": 21,
+  "places": [
+   {
+    "department": 993261561,
+    "departmentName": "Диетология",
+    "filial": "3-990000008",
+    "price": null,
+    "service": "",
+    "badge": "",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "dcode": 30000006,
+  "name": "Евдокимов Иван Иванович",
+  "media": "639c3cc6aa014813ab004a5b",
+  "about": "",
+  "online": false,
+  "rating": null,
+  "marks": 0,
+  "places": [
+   {
+    "department": 993261561,
+    "departmentName": "Диетология",
+    "filial": "3-990000004",
+    "price": 2000,
+    "service": "Прием диетолога первичный",
+    "badge": "",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "dcode": 30000012,
+  "name": "Косметолог Иван Иванович",
+  "media": "6892166e65636a3d453a122f",
+  "about": "",
+  "online": false,
+  "rating": 6,
+  "marks": 13,
+  "places": [
+   {
+    "department": 993261561,
+    "departmentName": "Диетология",
+    "filial": "3-990000004",
+    "price": null,
+    "service": "",
+    "badge": "",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "dcode": 30000019,
+  "name": "Лучин Денис Иванович к.м.н.",
+  "media": null,
+  "about": "",
+  "online": false,
+  "rating": 9,
+  "marks": 1,
+  "places": [
+   {
+    "department": 990000047,
+    "departmentName": "Кардиология",
+    "filial": "3-990000004",
+    "price": 700,
+    "service": "Электрокардиограмма",
+    "badge": "",
+    "note": ""
+   },
+   {
+    "department": 40000002,
+    "departmentName": "Хирургия",
+    "filial": "3-990000004",
+    "price": 2000,
+    "service": "Прием хирурга первичный",
+    "badge": "По направлению",
+    "note": "Запись в выбранный медпрофиль или к выбранному врачу возможна только по направлению, для получения более подробной информации обратитесь в регистратуру медицинского учреждения."
+   }
+  ]
+ },
+ {
+  "dcode": 20000016,
+  "name": "Широкий Семен Владимирович",
+  "media": "6391e3d76858a95832b5b69e",
+  "about": "",
+  "online": false,
+  "rating": 8,
+  "marks": 4,
+  "places": [
+   {
+    "department": 990000047,
+    "departmentName": "Кардиология",
+    "filial": "2-0",
+    "price": null,
+    "service": "",
+    "badge": "",
+    "note": ""
+   },
+   {
+    "department": 40001402,
+    "departmentName": "Терапия",
+    "filial": "2-0",
+    "price": null,
+    "service": "",
+    "badge": "",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "dcode": 30000015,
+  "name": "Множественный Иван Петрович",
+  "media": null,
+  "about": "",
+  "online": false,
+  "rating": null,
+  "marks": 0,
+  "places": [
+   {
+    "department": 40000003,
+    "departmentName": "Мануальная терапия",
+    "filial": "3-990000008",
+    "price": null,
+    "service": "",
+    "badge": "",
+    "note": ""
+   },
+   {
+    "department": 40000004,
+    "departmentName": "Травматология",
+    "filial": "3-990000008",
+    "price": null,
+    "service": "",
+    "badge": "",
+    "note": ""
+   },
+   {
+    "department": 40000002,
+    "departmentName": "Хирургия",
+    "filial": "3-990000008",
+    "price": 2000,
+    "service": "Прием хирурга первичный",
+    "badge": "По направлению",
+    "note": "Запись в выбранный медпрофиль или к выбранному врачу возможна только по направлению, для получения более подробной информации обратитесь в регистратуру медицинского учреждения."
+   }
+  ]
+ },
+ {
+  "dcode": 30000021,
+  "name": "Множественный-Профессор Иван Петрович",
+  "media": null,
+  "about": "",
+  "online": false,
+  "rating": null,
+  "marks": 0,
+  "places": [
+   {
+    "department": 40000003,
+    "departmentName": "Мануальная терапия",
+    "filial": "3-990000008",
+    "price": null,
+    "service": "",
+    "badge": "",
+    "note": ""
+   },
+   {
+    "department": 40000004,
+    "departmentName": "Травматология",
+    "filial": "3-990000008",
+    "price": null,
+    "service": "",
+    "badge": "",
+    "note": ""
+   },
+   {
+    "department": 40000002,
+    "departmentName": "Хирургия",
+    "filial": "3-990000008",
+    "price": 2000,
+    "service": "Прием хирурга первичный",
+    "badge": "По направлению",
+    "note": "Запись в выбранный медпрофиль или к выбранному врачу возможна только по направлению, для получения более подробной информации обратитесь в регистратуру медицинского учреждения."
+   }
+  ]
+ },
+ {
+  "dcode": 10000023,
+  "name": "Ребячий Антон Андреевич",
+  "media": "639c4200aa014813ab004ab9",
+  "about": "",
+  "online": false,
+  "rating": null,
+  "marks": 0,
+  "places": [
+   {
+    "department": 16210,
+    "departmentName": "Педиатрия",
+    "filial": "1-0",
+    "price": null,
+    "service": "",
+    "badge": "Только за наличный расчет",
+    "note": "Запись в выбранное отделение или к выбранному врачу возможна при условии оплаты приема за наличный расчет. Подтверждая запись, Вы соглашаетесь, что этот прием не выполняется в рамках страховой программы и должен быть оплачен отдельно."
+   }
+  ]
+ },
+ {
+  "dcode": 30000003,
+  "name": "Кашпировский Анатолий Михайлович",
+  "media": null,
+  "about": "",
+  "online": false,
+  "rating": 8,
+  "marks": 10,
+  "places": [
+   {
+    "department": 16212,
+    "departmentName": "Психотерапия (запись по телефону)",
+    "filial": "3-990000004",
+    "price": null,
+    "service": "",
+    "badge": "Только за наличный расчет",
+    "note": "Запись в выбранное отделение или к выбранному врачу возможна при условии оплаты приема за наличный расчет. Подтверждая запись, Вы соглашаетесь, что этот прием не выполняется в рамках страховой программы и должен быть оплачен отдельно."
+   }
+  ]
+ },
+ {
+  "dcode": 20000020,
+  "name": "Узкий Семён Семёнович",
+  "media": null,
+  "about": "",
+  "online": false,
+  "rating": 10,
+  "marks": 1,
+  "places": [
+   {
+    "department": 40000017,
+    "departmentName": "Терапевтическая стоматология",
+    "filial": "2-0",
+    "price": null,
+    "service": "",
+    "badge": "",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "dcode": 10000002,
+  "name": "Медицинский Иван Иванович",
+  "media": "64c402eca273b52d2c9d1ff5",
+  "about": "Академик РАН (2011) и РАМН (1994), член Президиума РАМН (до 2013). Главный внештатный специалист сердечно-сосудистый хирург Минздрава России. Директор НМИЦ ССХ им. А. Н. Бакулева Минздрава России (1994—2019), президент НМИЦ ССХ им. А. Н. Бакулева с 25 ноя",
+  "online": true,
+  "rating": 7,
+  "marks": 21,
+  "places": [
+   {
+    "department": 40001402,
+    "departmentName": "Терапия",
+    "filial": "1-0",
+    "price": 8000.5,
+    "service": "Сочетанная анестезия (проводниковая\\спинальная\\эпидуральная+комбинированная с интубацией трахеи и проведением ИВЛ)- свыше 3 часов (каждые последующие полчаса)",
+    "badge": "",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "dcode": 20000023,
+  "name": "Неудаляемый Василий Васильевич",
+  "media": null,
+  "about": "",
+  "online": false,
+  "rating": 10,
+  "marks": 1,
+  "places": [
+   {
+    "department": 40001402,
+    "departmentName": "Терапия",
+    "filial": "2-0",
+    "price": 502,
+    "service": "Онлайн консультация терапевта",
+    "badge": "",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "dcode": 10000026,
+  "name": "Неудаляемый Гаврила Иванович",
+  "media": null,
+  "about": "",
+  "online": true,
+  "rating": 8,
+  "marks": 5,
+  "places": [
+   {
+    "department": 40001402,
+    "departmentName": "Терапия",
+    "filial": "1-0",
+    "price": null,
+    "service": "",
+    "badge": "Только за наличный расчет",
+    "note": "Запись в выбранное отделение или к выбранному врачу возможна при условии оплаты приема за наличный расчет. Подтверждая запись, Вы соглашаетесь, что этот прием не выполняется в рамках страховой программы и должен быть оплачен отдельно."
+   }
+  ]
+ },
+ {
+  "dcode": 30000002,
+  "name": "Пушкин А.С.",
+  "media": null,
+  "about": "Дежурный врач",
+  "online": false,
+  "rating": 7,
+  "marks": 2,
+  "places": [
+   {
+    "department": 40001402,
+    "departmentName": "Терапия",
+    "filial": "3-990000004",
+    "price": null,
+    "service": "",
+    "badge": "",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "dcode": 990000053,
+  "name": "Универсальный Доктор",
+  "media": "6932ab98cc02026ea47ee205",
+  "about": "",
+  "online": false,
+  "rating": null,
+  "marks": 0,
+  "places": [
+   {
+    "department": 40001402,
+    "departmentName": "Терапия",
+    "filial": "3-990000004",
+    "price": null,
+    "service": "",
+    "badge": "",
+    "note": ""
+   },
+   {
+    "department": 990000048,
+    "departmentName": "Узи",
+    "filial": "3-990000004",
+    "price": null,
+    "service": "",
+    "badge": "",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "dcode": 30000020,
+  "name": "Цифровой Сбер Клиникович",
+  "media": null,
+  "about": "",
+  "online": false,
+  "rating": null,
+  "marks": 0,
+  "places": [
+   {
+    "department": 40001402,
+    "departmentName": "Терапия",
+    "filial": "3-990000004",
+    "price": null,
+    "service": "",
+    "badge": "",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "dcode": 10000006,
+  "name": "Широкий Семен Владимирович",
+  "media": "6391e3d76858a95832b5b69e",
+  "about": "",
+  "online": true,
+  "rating": 8,
+  "marks": 4,
+  "places": [
+   {
+    "department": 40001402,
+    "departmentName": "Терапия",
+    "filial": "1-0",
+    "price": null,
+    "service": "",
+    "badge": "",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "dcode": 10000017,
+  "name": "Врач УЗИ",
+  "media": null,
+  "about": "",
+  "online": false,
+  "rating": null,
+  "marks": 0,
+  "places": [
+   {
+    "department": 990000048,
+    "departmentName": "Узи",
+    "filial": "1-0",
+    "price": null,
+    "service": "",
+    "badge": "",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "dcode": 20000018,
+  "name": "Невесёлый Гаврила Петрович",
+  "media": null,
+  "about": "",
+  "online": false,
+  "rating": null,
+  "marks": 0,
+  "places": [
+   {
+    "department": 40000005,
+    "departmentName": "Уролог",
+    "filial": "2-0",
+    "price": null,
+    "service": "",
+    "badge": "",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "dcode": 10000021,
+  "name": "Уролог Иван Иванович",
+  "media": null,
+  "about": "Уролог",
+  "online": false,
+  "rating": null,
+  "marks": 0,
+  "places": [
+   {
+    "department": 40000005,
+    "departmentName": "Уролог",
+    "filial": "1-0",
+    "price": null,
+    "service": "",
+    "badge": "",
+    "note": ""
+   }
+  ]
+ }
+]

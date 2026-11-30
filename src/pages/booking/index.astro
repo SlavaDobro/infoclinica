@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import Booking from '../../portal/Booking.svelte';
+---
+
+<Base title="Запись на приём" description="Выберите клинику, врача и время." app={false}>
+  <section class="wrap pb-16 sm:pb-24">
+    <Crumbs items={[{ title: 'Запись на приём' }]} />
+    
+    <Booking client:only="svelte" />
+  </section>
+</Base>

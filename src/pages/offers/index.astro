@@ -1,0 +1,14 @@
+---
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import OfferCard from '../../components/OfferCard.astro';
+import { offers } from '../../portal/catalog';
+---
+
+<Base title="Акции и предложения" description="Акции и предложения клиник.">
+  <section class="wrap pb-16 sm:pb-24">
+    <Crumbs items={[{ title: 'Акции и предложения' }]} />
+    <h1 class="mb-6">Акции и предложения</h1>
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{offers.map((offer) => <li><OfferCard offer={offer} /></li>)}</ul>
+  </section>
+</Base>

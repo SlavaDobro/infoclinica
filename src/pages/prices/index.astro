@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import Prices from '../../portal/Prices.svelte';
+---
+
+<Base title="Услуги и цены" description="Прейскурант по отделениям." app={false}>
+  <section class="wrap pb-16 sm:pb-24">
+    <Crumbs items={[{ title: 'Услуги и цены' }]} />
+    <h1 class="mb-6">Услуги и цены</h1>
+    <Prices client:only="svelte" />
+  </section>
+</Base>

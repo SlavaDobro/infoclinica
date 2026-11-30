@@ -1,0 +1,38 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Crumbs from '../../../components/Crumbs.astro';
+import DoctorCard from '../../../portal/DoctorCard.svelte';
+import { filials, findDoctors, media } from '../../../portal/catalog';
+import { url } from '../../../lib/url';
+
+export const getStaticPaths = () => filials.map((filial) => ({ params: { key: filial.key }, props: { filial } }));
+const { filial } = Astro.props;
+const staff = findDoctors({ filial: filial.key });
+const map = filial.lat && filial.lon ? `https://yandex.ru/maps/?pt=${filial.lon},${filial.lat}&z=16&l=map` : null;
+---
+
+<Base title={filial.name} description={`${filial.address}. ${filial.hours}`} app={false}>
+  <section class="wrap pb-16 sm:pb-24">
+    <Crumbs items={[{ title: 'Клиники', href: url('/clinics/') }, { title: filial.name }]} />
+    <div class="grid gap-x-10 gap-y-8 lg:grid-cols-2 lg:items-center">
+      <img src={media(filial.media)} alt={filial.name} class="aspect-[4/3] w-full rounded-4xl object-cover" />
+      <div>
+        <h1>{filial.name}</h1>
+        <dl class="mt-6 grid gap-4">
+          <div><dt class="text-sm text-mute">Адрес</dt><dd class="text-lg">{filial.address}</dd></div>
+          <div><dt class="text-sm text-mute">Часы работы</dt><dd class="text-lg">{filial.hours}</dd></div>
+          {filial.phone && <div><dt class="text-sm text-mute">Телефон</dt><dd class="text-lg"><a class="link" href={`tel:${filial.phone.replace(/[^+\d]/g, '')}`}>{filial.phone}</a></dd></div>}
+        </dl>
+        <div class="mt-7 flex flex-wrap gap-3">
+          <a class="btn btn-book" href={url(`/booking/?filial=${filial.key}&way=doctor`)}>Записаться в клинику</a>
+          {map && <a class="btn btn-line" href={map} target="_blank" rel="noopener">На карте</a>}
+        </div>
+      </div>
+    </div>
+    {filial.about && <p class="mt-10 max-w-[75ch] whitespace-pre-line">{filial.about}</p>}
+    <h2 class="mt-12">Врачи клиники</h2>
+    <div class="mt-5 grid items-stretch gap-4 md:grid-cols-2 xl:grid-cols-3">
+      {staff.map(({ doctor, places }) => <DoctorCard client:only="svelte" doctor={doctor} places={places} />)}
+    </div>
+  </section>
+</Base>

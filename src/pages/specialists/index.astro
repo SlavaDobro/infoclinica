@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import Specialists from '../../portal/Specialists.svelte';
+---
+
+<Base title="Специалисты клиники" description="Врачи клиник: отделения, оценки, ближайшее время приёма." app={false}>
+  <section class="wrap pb-16 sm:pb-24">
+    <Crumbs items={[{ title: 'Специалисты' }]} />
+    <h1 class="mb-6">Специалисты</h1>
+    <Specialists client:only="svelte" />
+  </section>
+</Base>

@@ -1,0 +1,61 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Crumbs from '../../../components/Crumbs.astro';
+import DoctorCard from '../../../portal/DoctorCard.svelte';
+import { doctors, filialOf, initials, media } from '../../../portal/catalog';
+import { plural, rub } from '../../../portal/format';
+import { url } from '../../../lib/url';
+
+export const getStaticPaths = () => doctors.map((doctor) => ({ params: { dcode: String(doctor.dcode) }, props: { doctor } }));
+const { doctor } = Astro.props;
+const departments = [...new Set(doctor.places.map((place) => place.departmentName))];
+const services = doctor.places.filter((place) => place.price);
+---
+
+<Base title={`${doctor.name}: запись онлайн`} description={`${departments.join(', ')}. Расписание и запись на приём.`} app={false}>
+  <section class="wrap pb-16 sm:pb-24">
+    <Crumbs items={[{ title: 'Специалисты', href: url('/specialists/') }, { title: doctor.name }]} />
+    <div class="grid gap-x-10 gap-y-8 lg:grid-cols-[20rem_minmax(0,1fr)]">
+      <div class="self-start lg:sticky lg:top-28">
+        {
+          doctor.media ? (
+            <img src={media(doctor.media)} alt={doctor.name} class="aspect-square w-full max-w-80 rounded-4xl bg-soft object-cover object-top" />
+          ) : (
+            <div class="bubbles grid aspect-square w-full max-w-80 place-content-center rounded-4xl bg-accent text-7xl font-semibold text-white" aria-hidden="true">
+              {initials(doctor.name)}
+            </div>
+          )
+        }
+      </div>
+      <div class="min-w-0">
+        <h1>{doctor.name}</h1>
+        <p class="mt-3 text-xl text-link">{departments.join(', ')}</p>
+        <p class="mt-3 flex flex-wrap gap-2">
+          {doctor.rating && <span class="tag bg-card">Оценка {doctor.rating} из 10, {doctor.marks} {plural(doctor.marks, 'отзыв', 'отзыва', 'отзывов')}</span>}
+          {doctor.online && <span class="tag bg-soft text-link">Консультирует онлайн</span>}
+        </p>
+        {doctor.about && <p class="mt-6 max-w-[70ch] whitespace-pre-line">{doctor.about}</p>}
+        <h2 class="mt-10">Записаться</h2>
+        <div class="mt-4 max-w-2xl"><DoctorCard client:only="svelte" doctor={doctor} places={doctor.places} /></div>
+        {
+          services.length > 0 && (
+            <>
+              <h2 class="mt-10">Цены</h2>
+              <ul class="mt-3 max-w-2xl divide-y divide-line border-y border-line">
+                {services.map((place) => (
+                  <li class="flex justify-between gap-6 py-4">
+                    <span>
+                      {place.service || place.departmentName}
+                      <span class="block text-sm text-mute">{filialOf(place.filial)?.name}</span>
+                    </span>
+                    <span class="font-semibold whitespace-nowrap">{rub(place.price)}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )
+        }
+      </div>
+    </div>
+  </section>
+</Base>

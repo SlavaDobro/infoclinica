@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import Feedback from '../../portal/Feedback.svelte';
+---
+
+<Base title="Напишите нам" description="Обратная связь." app={false}>
+  <section class="wrap pb-16 sm:pb-24">
+    <Crumbs items={[{ title: 'Напишите нам' }]} />
+    <h1 class="mb-6">Напишите нам</h1>
+    <Feedback client:only="svelte" />
+  </section>
+</Base>

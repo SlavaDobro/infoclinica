@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+---
+
+<Base title="Страница не найдена" description="Такой страницы нет." app={false}>
+  <section class="wrap py-20 text-center">
+    <h1>Такой страницы нет</h1>
+    <p class="mt-4 text-lg text-mute">Возможно, ссылка устарела. Начните с главной или запишитесь на приём.</p>
+    <div class="mt-7 flex flex-wrap justify-center gap-3"><a class="btn btn-book" href={url('/')}>На главную</a><a class="btn btn-line" href={url('/booking/')}>Записаться</a></div>
+  </section>
+</Base>

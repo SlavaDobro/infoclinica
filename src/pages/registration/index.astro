@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import Registration from '../../portal/Registration.svelte';
+---
+
+<Base title="Регистрация" description="Регистрация в личном кабинете." app={false}>
+  <section class="wrap pb-16 sm:pb-24">
+    <Crumbs items={[{ title: 'Регистрация' }]} />
+    <h1 class="mb-6">Регистрация</h1>
+    <Registration client:only="svelte" />
+  </section>
+</Base>

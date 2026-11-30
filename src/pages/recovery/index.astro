@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import Recovery from '../../portal/Recovery.svelte';
+---
+
+<Base title="Восстановление пароля" description="Восстановление доступа к кабинету." app={false}>
+  <section class="wrap pb-16 sm:pb-24">
+    <Crumbs items={[{ title: 'Восстановление пароля' }]} />
+    <h1 class="mb-6">Восстановление пароля</h1>
+    <Recovery client:only="svelte" />
+  </section>
+</Base>

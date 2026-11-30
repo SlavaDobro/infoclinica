@@ -1,0 +1,17 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Crumbs from '../../../components/Crumbs.astro';
+import Cabinet from '../../../portal/Cabinet.svelte';
+import { sections } from '../../../portal/sections';
+
+export const getStaticPaths = () => sections.map((item) => ({ params: { section: item.id }, props: { title: item.title } }));
+const { section } = Astro.params;
+const { title } = Astro.props;
+---
+
+<Base title={title} description="Личный кабинет пациента." app={false}>
+  <section class="wrap pb-16 sm:pb-24">
+    <Crumbs items={[{ title }]} />
+    <Cabinet client:only="svelte" section={section} />
+  </section>
+</Base>

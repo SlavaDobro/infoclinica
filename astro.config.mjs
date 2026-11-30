@@ -9,7 +9,6 @@ export default defineConfig({
   // 9005 есть в белом списке демо-сервера Инфоклиники, на другом порту iframe не откроется
   server: { port: 9005 },
   trailingSlash: 'always',
-  redirects: { '/': `${(process.env.SITE_BASE ?? '').replace(/\/$/, '')}/uslugi/uzi/` },
   integrations: [svelte(), react()],
   vite: { plugins: [tailwindcss()] },
 });

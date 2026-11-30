@@ -1,0 +1,145 @@
+[
+ {
+  "id": 21966,
+  "name": "Гастроэнтерологическое",
+  "group": "Поликлиника",
+  "media": "616d1a96ae21110fd8b8e88f",
+  "doctors": 1,
+  "online": false,
+  "note": "",
+  "badge": "",
+  "closed": false
+ },
+ {
+  "id": 993261561,
+  "name": "Диетология",
+  "group": "Поликлиника",
+  "media": "63a418f2aa014813ab0109b8",
+  "doctors": 3,
+  "online": true,
+  "note": "",
+  "badge": "",
+  "closed": false
+ },
+ {
+  "id": 990000047,
+  "name": "Кардиология",
+  "group": "Поликлиника",
+  "media": "63a41943aa014813ab0109bf",
+  "doctors": 2,
+  "online": false,
+  "note": "",
+  "badge": "",
+  "closed": false
+ },
+ {
+  "id": 40000003,
+  "name": "Мануальная терапия",
+  "group": "Поликлиника",
+  "media": "6a042eab85400460e81050fd",
+  "doctors": 2,
+  "online": false,
+  "note": "",
+  "badge": "",
+  "closed": false
+ },
+ {
+  "id": 16214,
+  "name": "Неврология",
+  "group": "Поликлиника",
+  "media": "63a419f9aa014813ab0109cd",
+  "doctors": 1,
+  "online": false,
+  "note": "Запись в выбранное отделение или к выбранному врачу с портала запрещена +7(495)369-21-40 или оставьте заявку на нашем сайте https://www.infoclinica.ru через кнопку \"записаться к врачу\", мы перезвоним и подберем удобное для вас время.",
+  "badge": "Запись с портала запрещена",
+  "closed": true
+ },
+ {
+  "id": 16210,
+  "name": "Педиатрия",
+  "group": "Педиатрия",
+  "media": "63a41b32aa014813ab0109e2",
+  "doctors": 1,
+  "online": false,
+  "note": "",
+  "badge": "",
+  "closed": false
+ },
+ {
+  "id": 16212,
+  "name": "Психотерапия (запись по телефону)",
+  "group": "Поликлиника",
+  "media": "63a41a5baa014813ab0109d4",
+  "doctors": 1,
+  "online": false,
+  "note": "Запись в выбранное отделение или к выбранному врачу возможна при условии оплаты приема за наличный расчет. Подтверждая запись, Вы соглашаетесь, что этот прием не выполняется в рамках страховой программы и должен быть оплачен отдельно.",
+  "badge": "Только за наличный расчет",
+  "closed": false
+ },
+ {
+  "id": 40000017,
+  "name": "Терапевтическая стоматология",
+  "group": "Стоматология",
+  "media": "616d19dcae21110fd8b8e881",
+  "doctors": 1,
+  "online": false,
+  "note": "",
+  "badge": "",
+  "closed": false
+ },
+ {
+  "id": 40001402,
+  "name": "Терапия",
+  "group": "Поликлиника",
+  "media": "61654b418b67755f1a1e2b2d",
+  "doctors": 8,
+  "online": true,
+  "note": "",
+  "badge": "",
+  "closed": false
+ },
+ {
+  "id": 40000004,
+  "name": "Травматология",
+  "group": "Поликлиника",
+  "media": "6a0431cc85400460e8105141",
+  "doctors": 2,
+  "online": false,
+  "note": "",
+  "badge": "",
+  "closed": false
+ },
+ {
+  "id": 990000048,
+  "name": "Узи",
+  "group": "Поликлиника",
+  "media": "616d19b3ae21110fd8b8e873",
+  "doctors": 2,
+  "online": false,
+  "note": "",
+  "badge": "",
+  "closed": false
+ },
+ {
+  "id": 40000005,
+  "name": "Уролог",
+  "group": "Поликлиника",
+  "media": "616d19c4ae21110fd8b8e87a",
+  "doctors": 2,
+  "online": false,
+  "note": "",
+  "badge": "",
+  "closed": false
+ },
+ {
+  "id": 40000002,
+  "name": "Хирургия",
+  "group": "Поликлиника",
+  "media": "63a41aedaa014813ab0109db",
+  "doctors": 3,
+  "online": false,
+  "note": "",
+  "badge": "",
+  "closed": false
+ }
+]

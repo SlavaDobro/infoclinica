@@ -39,8 +39,8 @@ export const targets = {
 };
 
 export const clinic = {
-  name: 'Тестовая клиника',
-  phone: '+7 (000) 000-00-00',
-  phoneHref: 'tel:+70000000000',
+  name: 'Инфоклиника',
+  phone: '8 800 301-03-63',
+  phoneHref: 'tel:88003010363',
   hours: 'Ежедневно с 8:00 до 20:00',
 };

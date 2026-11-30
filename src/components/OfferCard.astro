@@ -1,0 +1,24 @@
+---
+import { media, type Offer } from '../portal/catalog';
+import { rub } from '../portal/format';
+import { url } from '../lib/url';
+interface Props {
+  offer: Offer;
+}
+const { offer } = Astro.props;
+---
+
+<a href={url(`/offers/${offer.id}/`)} class="group flex h-full flex-col overflow-hidden rounded-4xl bg-[#eff4ff]">
+  {
+    offer.media ? (
+      <img src={media(offer.media)} alt="" loading="lazy" class="aspect-[16/9] w-full object-cover" />
+    ) : (
+      <span class="bubbles block aspect-[16/9] w-full bg-accent" />
+    )
+  }
+  <span class="flex flex-1 flex-col p-6">
+    <span class="text-xl leading-tight font-semibold">{offer.title}</span>
+    <span class="mt-2 block text-mute">{offer.text}</span>
+    <span class="mt-auto pt-5"><span class="inline-flex min-h-11 items-center rounded-2xl bg-white px-4 font-semibold group-hover:text-link">{offer.price ? `от ${rub(offer.price)}` : 'Подробнее'}</span></span>
+  </span>
+</a>
