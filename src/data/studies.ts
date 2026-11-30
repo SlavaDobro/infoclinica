@@ -1,11 +1,10 @@
-import abdomen from '../assets/scans/abdomen.webp';
-import breast from '../assets/scans/breast.webp';
-import heart from '../assets/scans/heart.webp';
-import heartStill from '../assets/scans/heart-still.webp';
-import kidneys from '../assets/scans/kidneys.webp';
-import neck from '../assets/scans/neck.webp';
-import pelvis from '../assets/scans/pelvis.webp';
-import thyroid from '../assets/scans/thyroid.webp';
+import abdomen from '../assets/fans/abdomen.webp';
+import breast from '../assets/fans/breast.webp';
+import heart from '../assets/fans/heart.webp';
+import kidneys from '../assets/fans/kidneys.webp';
+import neck from '../assets/fans/neck.webp';
+import pelvis from '../assets/fans/pelvis.webp';
+import thyroid from '../assets/fans/thyroid.webp';
 
 /** Тексты и цены условные: перед продом заменить на данные клиники */
 
@@ -18,17 +17,12 @@ export interface PrepStep {
 export interface Study {
   id: string;
   name: string;
-  /** файл снимка и его неподвижный вариант */
-  image: string;
-  still: string;
+  /** снимок сектором на прозрачном фоне: цены и запасной вид без WebGL */
+  thumb: string;
   alt: string;
   caption: string;
-  /** подписи на снимке: текст, x %, y %, сторона */
-  labels: [string, number, number, ('left' | 'right')?][];
-  /** шкала аппарата: сантиметры, y % */
-  ticks: [number, number][];
-  /** точка на схеме тела, 0..300 на 0..520 */
-  body: [number, number];
+  /** геометрия сектора и подписи в координатах луча: u поперёк, v вглубь */
+  fan: { angle: number; ratio: number; labels: [string, number, number][] };
   minutes: number;
   price: number;
   looks: string;
@@ -37,26 +31,16 @@ export interface Study {
   credit: { author: string; license: string; url: string };
 }
 
-const ruler = (from: number, start: number, step: number, count: number): [number, number][] =>
-  Array.from({ length: count }, (_, i) => [from + i, +(start + i * step).toFixed(1)]);
-
 const commons = (file: string) => `https://commons.wikimedia.org/wiki/File:${file}`;
 
 export const studies: Study[] = [
   {
     id: 'abdomen',
     name: 'Брюшная полость',
-    image: abdomen.src,
-    still: abdomen.src,
+    thumb: abdomen.src,
     alt: 'УЗ-снимок печени и желчного пузыря',
     caption: 'Печень и желчный пузырь',
-    labels: [
-      ['Печень', 29.7, 50.4],
-      ['Желчный пузырь', 62.3, 38.7],
-      ['Диафрагма', 22.9, 78.8],
-    ],
-    ticks: ruler(0, 8.6, 5.8, 16),
-    body: [128, 258],
+    fan: { angle: 0.5829, ratio: 0.2764, labels: [['Желчный пузырь', 0.804, 0.349], ['Печень', 0.229, 0.492], ['Диафрагма', 0.25, 0.896]] },
     minutes: 25,
     price: 2400,
     looks: 'Печень, желчный пузырь, поджелудочную железу, селезёнку',
@@ -74,17 +58,10 @@ export const studies: Study[] = [
   {
     id: 'thyroid',
     name: 'Щитовидная железа',
-    image: thyroid.src,
-    still: thyroid.src,
+    thumb: thyroid.src,
     alt: 'УЗ-снимок доли щитовидной железы',
     caption: 'Доля щитовидной железы, поперечный срез',
-    labels: [
-      ['Щитовидная железа', 54.4, 37.2],
-      ['Сонная артерия', 25.2, 49],
-      ['Трахея', 86.5, 56.9, 'left'],
-    ],
-    ticks: ruler(1, 32.1, 33, 3),
-    body: [136, 140],
+    fan: { angle: 0.36, ratio: 0.46, labels: [['Щитовидная железа', 0.571, 0.367], ['Сонная артерия', 0.216, 0.529], ['Трахея', 0.923, 0.615]] },
     minutes: 15,
     price: 1800,
     looks: 'Размеры долей, структуру, узлы, лимфоузлы шеи',
@@ -99,17 +76,10 @@ export const studies: Study[] = [
   {
     id: 'kidneys',
     name: 'Почки и мочевой пузырь',
-    image: kidneys.src,
-    still: kidneys.src,
+    thumb: kidneys.src,
     alt: 'УЗ-снимок правой почки',
     caption: 'Правая почка, продольный срез',
-    labels: [
-      ['Печень', 47.6, 29.2],
-      ['Паренхима почки', 38, 50.3, 'left'],
-      ['Почечный синус', 54.3, 46.8],
-    ],
-    ticks: ruler(0, 6, 5.87, 17),
-    body: [184, 292],
+    fan: { angle: 0.5131, ratio: 0.2718, labels: [['Печень', 0.534, 0.24], ['Паренхима почки', 0.299, 0.521], ['Почечный синус', 0.623, 0.441]] },
     minutes: 20,
     price: 1900,
     looks: 'Размеры и структуру почек, камни, мочевой пузырь',
@@ -124,13 +94,10 @@ export const studies: Study[] = [
   {
     id: 'heart',
     name: 'Сердце (ЭхоКГ)',
-    image: heart.src,
-    still: heartStill.src,
-    alt: 'Запись трёхмерной эхокардиографии: сердце сокращается',
-    caption: 'Запись трёхмерной ЭхоКГ. На обычном приёме снимок двухмерный',
-    labels: [],
-    ticks: [],
-    body: [166, 196],
+    thumb: heart.src,
+    alt: 'Запись эхокардиографии: сердце сокращается',
+    caption: 'Четыре камеры сердца, запись ЭхоКГ',
+    fan: { angle: 0.5236, ratio: 0.2277, labels: [] },
     minutes: 30,
     price: 3000,
     looks: 'Камеры сердца, клапаны, сократимость',
@@ -141,13 +108,10 @@ export const studies: Study[] = [
   {
     id: 'neck',
     name: 'Сосуды шеи',
-    image: neck.src,
-    still: neck.src,
+    thumb: neck.src,
     alt: 'Цветная допплерограмма сонной артерии',
     caption: 'Сонная артерия, цветной допплер',
-    labels: [['Кровоток в сонной артерии', 56.4, 48.2]],
-    ticks: ruler(1, 30.6, 35.5, 2),
-    body: [164, 106],
+    fan: { angle: 0.36, ratio: 0.46, labels: [['Кровоток', 0.567, 0.477], ['Стенка артерии', 0.404, 0.579]] },
     minutes: 30,
     price: 2600,
     looks: 'Стенки артерий, бляшки, скорость кровотока',
@@ -158,16 +122,10 @@ export const studies: Study[] = [
   {
     id: 'pelvis',
     name: 'Малый таз',
-    image: pelvis.src,
-    still: pelvis.src,
+    thumb: pelvis.src,
     alt: 'УЗ-снимок матки через брюшную стенку',
     caption: 'Матка и мочевой пузырь, осмотр через живот',
-    labels: [
-      ['Матка', 43, 53.2],
-      ['Мочевой пузырь', 77.7, 44.8],
-    ],
-    ticks: ruler(0, 0.6, 9.8, 11),
-    body: [150, 366],
+    fan: { angle: 0.5341, ratio: 0.3219, labels: [['Мочевой пузырь', 0.935, 0.482], ['Матка', 0.415, 0.505]] },
     minutes: 20,
     price: 2000,
     looks: 'Матку, яичники, мочевой пузырь',
@@ -182,16 +140,10 @@ export const studies: Study[] = [
   {
     id: 'breast',
     name: 'Молочные железы',
-    image: breast.src,
-    still: breast.src,
+    thumb: breast.src,
     alt: 'УЗ-снимок молочной железы',
     caption: 'Протоки молочной железы',
-    labels: [
-      ['Млечный проток', 54.6, 30],
-      ['Ткань железы', 42.6, 75.7],
-    ],
-    ticks: ruler(0, 0, 26, 4),
-    body: [112, 200],
+    fan: { angle: 0.36, ratio: 0.46, labels: [['Млечный проток', 0.551, 0.298], ['Ткань железы', 0.419, 0.733]] },
     minutes: 20,
     price: 2000,
     looks: 'Ткань железы, протоки, узлы, лимфоузлы подмышек',

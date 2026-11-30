@@ -34,9 +34,9 @@ const path = Astro.url.pathname;
   <body class="flex min-h-screen flex-col">
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-4">К содержанию</a>
     <header class="sticky top-0 z-40 bg-white">
-      <div class="wrap flex min-h-18 flex-wrap items-center gap-x-9 gap-y-1 py-3">
+      <div class="wrap flex min-h-18 flex-wrap items-center gap-x-6 gap-y-1 py-3 lg:gap-x-9">
         <a href={url('/uslugi/uzi/')} class="shrink-0" aria-label="Инфоклиника, на главную">
-          <img src={url('/logo.svg')} alt="Инфоклиника.ru" width="251" height="48" class="h-9 w-auto sm:h-11" />
+          <img src={url('/logo.svg')} alt="Инфоклиника.ru" width="251" height="48" class="h-9 w-auto lg:h-11" />
         </a>
         <nav class="order-3 flex w-full gap-x-6 font-semibold md:order-none md:w-auto" aria-label="Разделы">
           {
@@ -80,9 +80,9 @@ const path = Astro.url.pathname;
         </p>
       </div>
       <details class="wrap pb-8 text-sm text-mute">
-        <summary class="cursor-pointer">Авторы снимков</summary>
+        <summary class="cursor-pointer">Авторы снимков и модели</summary>
         <p class="mt-3 max-w-[80ch]">
-          Снимки с Wikimedia Commons, обрезаны и дополнены подписями. Изменённые версии распространяются по тем же
+          Снимки с Wikimedia Commons, обрезаны, очищены от служебных меток, показаны сектором и дополнены подписями. Движение ткани добавлено для наглядности, кроме записи сердца. Изменённые версии распространяются по тем же
           лицензиям.
         </p>
         <ul class="mt-2 grid gap-x-8 sm:grid-cols-2">
@@ -96,6 +96,7 @@ const path = Astro.url.pathname;
             ))
           }
         </ul>
+        <p class="mt-2">Модель тела на основе MakeHuman, CC0.</p>
       </details>
     </footer>
   </body>

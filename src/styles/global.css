@@ -133,61 +133,110 @@
     top: -6rem;
   }
 
-  /* Метка на снимке */
-  .mark {
-    @apply absolute flex -translate-y-1/2 items-center gap-1.5 text-white;
-    margin-left: -8.5px;
+  /* Сцена УЗИ */
+  .stage {
+    @apply relative isolate grid overflow-hidden rounded-4xl;
+    background: radial-gradient(90% 110% at 34% 42%, #ffffff 0%, #edf3ff 42%, #d3e2ff 100%);
   }
-  .mark > span {
-    @apply rounded-full bg-accent-press px-2.5 py-0.5 text-[clamp(0.7rem,0.55rem+0.4vw,0.875rem)] leading-snug font-semibold whitespace-nowrap;
+  .stage-view {
+    @apply relative h-[35rem] sm:h-[41rem];
   }
-  .mark[data-side='left'] {
-    @apply flex-row-reverse;
-    margin-left: 8.5px;
-    transform: translateX(-100%);
+  .stage-canvas {
+    @apply absolute inset-0 size-full touch-pan-y transition-opacity duration-700;
+    mask-image: linear-gradient(transparent, #000 7%, #000 87%, transparent 99%);
   }
-  .scan-in {
-    animation: scan-in 0.5s linear both;
+  .stage-overlay {
+    @apply pointer-events-none absolute inset-0 overflow-hidden;
   }
-  @keyframes scan-in {
+  .stage-overlay svg {
+    @apply absolute inset-0 size-full overflow-visible;
+    animation: callout 0.45s ease-out both;
+  }
+  .stage-overlay polyline {
+    fill: none;
+    stroke: #5d95ff;
+    stroke-width: 1.5;
+  }
+  .stage-overlay circle {
+    fill: white;
+    stroke: var(--color-accent-press);
+    stroke-width: 2.5;
+  }
+  .stage-overlay span {
+    @apply absolute top-0 left-0 text-[0.95rem] leading-none font-semibold whitespace-nowrap text-ink;
+    text-shadow: 0 0 5px #fff, 0 0 10px #fff;
+    animation: callout 0.45s ease-out both;
+  }
+  .stage-overlay text {
+    @apply fill-link text-xs font-bold;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  @keyframes callout {
     from {
-      clip-path: inset(0 100% 0 0);
-    }
-    to {
-      clip-path: inset(0);
+      opacity: 0;
     }
   }
-
-  /* Выбор исследования */
-  .choices {
-    @apply flex min-w-0 snap-x gap-3 overflow-x-auto px-1 py-1;
-    scrollbar-width: thin;
+  .stage-copy {
+    @apply relative z-1 order-first flex min-w-0 flex-col gap-4 px-5 pt-6 sm:px-8 sm:pt-8;
   }
-  .choice {
-    @apply relative w-38 shrink-0 snap-start overflow-hidden rounded-3xl bg-card text-sm leading-tight font-semibold ring-2 ring-transparent transition-colors ring-inset hover:bg-soft xl:w-auto xl:min-w-0 xl:flex-1 xl:shrink;
+  .stage-foot {
+    @apply relative z-1 flex flex-wrap items-center justify-between gap-x-8 gap-y-5 px-5 pt-6 pb-6 sm:px-8 sm:pb-8;
   }
-  .choice > img {
-    @apply block aspect-[4/3] w-full rounded-3xl border-4 border-transparent bg-black bg-clip-padding object-cover;
+  .picklist {
+    @apply -mx-5 flex gap-2 overflow-x-auto px-5 py-1 sm:-mx-8 sm:px-8;
+    scrollbar-width: none;
   }
-  .choice > span {
-    @apply block px-4 pt-2 pb-4;
+  .pickrow {
+    @apply relative shrink-0 rounded-full bg-white/70 px-4 py-2.5 font-semibold whitespace-nowrap transition-colors hover:bg-white;
   }
-  .choice:has(:checked) {
-    @apply bg-soft text-link ring-accent;
+  .pickrow-price {
+    @apply hidden;
   }
-  .choice:has(:focus-visible) {
-    @apply outline-3 outline-accent-press;
+  .pickrow:has(:checked) {
+    @apply bg-accent text-white;
   }
-
-  /* Точка на схеме тела */
-  .spot {
-    @apply absolute grid size-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-accent ring-2 ring-sky hover:ring-accent;
+  .pickrow:has(:focus-visible) {
+    @apply outline-3 outline-offset-2 outline-accent-press;
   }
-  .spot:has(:checked) {
-    @apply bg-accent text-white ring-accent;
-  }
-  .spot:has(:focus-visible) {
-    @apply outline-3 outline-offset-3 outline-accent-press;
+  @media (width >= 64rem) {
+    .stage {
+      @apply min-h-[46rem] grid-rows-[1fr_auto];
+    }
+    .stage-view {
+      @apply absolute inset-0 h-auto sm:h-auto;
+    }
+    .stage-canvas {
+      mask-image: linear-gradient(#000 80%, transparent 97%);
+    }
+    .stage-copy {
+      @apply pointer-events-none w-76 justify-between gap-8 pt-10 pb-4 pl-10;
+    }
+    .stage-copy > * {
+      @apply pointer-events-auto;
+    }
+    .picklist {
+      @apply mx-0 flex-col gap-0 overflow-visible px-0;
+    }
+    .pickrow {
+      @apply rounded-none bg-transparent py-2 pr-0 pl-6 text-mute hover:bg-transparent hover:text-ink;
+    }
+    .pickrow::before {
+      content: '';
+      @apply absolute top-1/2 left-0 h-px w-2.5 bg-mute/50 transition-all;
+    }
+    .pickrow:has(:checked) {
+      @apply bg-transparent text-link;
+    }
+    .pickrow:has(:checked)::before {
+      @apply h-1 w-4 -translate-y-1/2 rounded-full bg-accent;
+    }
+    .stage-foot {
+      @apply pointer-events-none px-10 pb-9;
+    }
+    .stage-foot > * {
+      @apply pointer-events-auto;
+    }
   }
 
   /* Шаги, как в мастере записи */
@@ -206,7 +255,8 @@
     animation: spin 0.9s linear infinite;
   }
   @media (prefers-reduced-motion: reduce) {
-    .scan-in,
+    .stage-overlay svg,
+    .stage-overlay span,
     .spinner {
       animation: none;
     }

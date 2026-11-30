@@ -24,7 +24,7 @@ const questions = [
 
 <Base title="УЗИ: запись онлайн, цены и подготовка" description="Выберите исследование, узнайте подготовку и цену, запишитесь на УЗИ онлайн.">
   <StudyPicker client:load>
-    <BookButton client:load target={targets.uzi} label="Записаться на УЗИ" variant="white" />
+    <BookButton client:load target={targets.uzi} label="Записаться на УЗИ" />
   </StudyPicker>
 
   <section class="wrap pb-16 sm:pb-20">
@@ -52,7 +52,7 @@ const questions = [
         {
           studies.map((study) => (
             <li class="flex items-center gap-4 py-3">
-              <img src={study.still} alt="" width="1000" height="760" loading="lazy" class="aspect-square w-14 rounded-2xl bg-black object-cover" />
+              <img src={study.thumb} alt="" width="560" height="470" loading="lazy" class="w-16" />
               <span class="flex-1">{study.name}</span>
               <span class="font-semibold whitespace-nowrap">{rubles(study.price)}</span>
             </li>
