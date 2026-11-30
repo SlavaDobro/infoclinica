@@ -1,23 +1,15 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import BodyMap from '../../../components/BodyMap.tsx';
 import BookingWidget from '../../../components/BookingWidget.svelte';
 import { targets } from '../../../config';
-import { url } from '../../../lib/url';
 
 // Условный врач. На проде подставляются данные из карточки сайта
 const doctor = {
-  name: 'Ирина Соколова',
+  first: 'Ирина',
+  last: 'Соколова',
   role: 'Врач ультразвуковой диагностики',
-  about:
-    'Проводит УЗИ взрослым: брюшная полость, почки, щитовидная и молочные железы, сосуды шеи. Во время исследования объясняет, что видно на экране, и отвечает на вопросы.',
-  does: [
-    'УЗИ органов брюшной полости',
-    'УЗИ почек и мочевого пузыря',
-    'УЗИ щитовидной железы',
-    'УЗИ молочных желёз',
-    'УЗИ малого таза',
-    'Допплерография сосудов шеи',
-  ],
+  about: 'Во время исследования объясняет, что видно на экране, и отвечает на вопросы. Принимает взрослых.',
   education: [
     { year: '2010', text: 'Лечебное дело, медицинский университет' },
     { year: '2012', text: 'Ординатура по ультразвуковой диагностике' },
@@ -26,57 +18,43 @@ const doctor = {
 };
 ---
 
-<Base title={`${doctor.name}, врач УЗИ: запись онлайн`} description="Врач ультразвуковой диагностики. Расписание и онлайн-запись на приём.">
-  <section class="bg-white">
-    <div class="wrap grid items-center gap-x-16 gap-y-8 py-10 sm:py-14 lg:grid-cols-[1fr_24rem]">
-      <div class="order-2 lg:order-1">
-        <h1>{doctor.name}</h1>
-        <p class="mt-3 font-display text-xl text-lab">{doctor.role}</p>
-        <p class="mt-6 max-w-[58ch] text-lg">{doctor.about}</p>
-        <div class="mt-8 flex flex-wrap gap-3">
-          <a href="#zapis" class="btn btn-book">Выбрать время</a>
-          <a href={url('/uslugi/uzi/')} class="btn btn-line text-lab">Цены и подготовка к УЗИ</a>
+<Base title={`${doctor.first} ${doctor.last}, врач УЗИ: запись онлайн`} description="Врач ультразвуковой диагностики. Расписание и онлайн-запись на приём.">
+  <section class="wrap grid gap-x-12 gap-y-8 pt-8 pb-16 sm:pb-24 lg:grid-cols-[19rem_minmax(0,1fr)] lg:pt-12">
+    <div class="lg:sticky lg:top-24 lg:self-start">
+      <!-- Место под фото: на проде заменить блок на <img> -->
+      <div class="grid grid-cols-[7rem_1fr] items-end gap-5 lg:block">
+        <div class="print-frame">
+          <div class="grid aspect-[4/5] place-content-center bg-[#c9d3d9] px-2 text-center text-sm text-ink lg:text-base">Фото врача</div>
         </div>
+        <h1 class="text-[clamp(2rem,1.5rem+2.2vw,3rem)] lg:mt-6">{doctor.first}<br />{doctor.last}</h1>
       </div>
-      <!-- Место под фото: на проде заменить на <img> с тем же clip-path -->
-      <div
-        class="order-1 mx-auto grid aspect-[1.15] w-full max-w-[17rem] place-content-center bg-lab text-center text-white lg:order-2 lg:max-w-none"
-        style="clip-path: polygon(34% 0, 66% 0, 100% 84%, 92% 89%, 82% 93.5%, 70% 97%, 60% 99%, 50% 99.6%, 40% 99%, 30% 97%, 18% 93.5%, 8% 89%, 0 84%)"
-        role="img"
-        aria-label="Место для фотографии врача"
-      >
-        <span class="font-display text-xl">Фото врача</span>
-      </div>
+      <p class="mt-3 text-lg text-lab">{doctor.role}</p>
+      <p class="mt-4 text-mute">{doctor.about}</p>
+    </div>
+    <div id="zapis">
+      <h2 class="mb-5">Свободное время</h2>
+      <BookingWidget client:load target={targets.doctor} lazy={false} />
     </div>
   </section>
 
-  <section id="zapis" class="wrap py-14 sm:py-20">
-    <h2>Запись на приём</h2>
-    <p class="mt-3 mb-8 max-w-[60ch] text-mute">Выберите день и время. Подтверждение придёт на телефон.</p>
-    <BookingWidget client:load target={targets.doctor} />
+  <section class="on-dark bg-black py-14 text-white sm:py-20">
+    <div class="wrap">
+      <h2 class="mb-8">Что смотрит врач</h2>
+      <BodyMap client:visible />
+    </div>
   </section>
 
-  <section class="bg-white py-14 sm:py-20">
-    <div class="wrap grid gap-x-16 gap-y-12 lg:grid-cols-2">
-      <div>
-        <h2>Какие исследования проводит</h2>
-        <ul class="mt-6 divide-y divide-line border-y border-line">
-          {doctor.does.map((item) => <li class="py-3">{item}</li>)}
-        </ul>
-      </div>
-      <div>
-        <h2>Образование</h2>
-        <dl class="mt-6 divide-y divide-line border-y border-line">
-          {
-            doctor.education.map((item) => (
-              <div class="flex gap-6 py-3">
-                <dt class="text-mute tabular-nums">{item.year}</dt>
-                <dd>{item.text}</dd>
-              </div>
-            ))
-          }
-        </dl>
-      </div>
-    </div>
+  <section class="wrap py-16 sm:py-24">
+    <h2>Образование</h2>
+    <dl class="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-3">
+      {
+        doctor.education.map((item) => (
+          <div class="border-t-3 border-ink pt-4">
+            <dt class="font-display text-4xl font-semibold tracking-tight tabular-nums">{item.year}</dt>
+            <dd class="mt-2 text-mute">{item.text}</dd>
+          </div>
+        ))
+      }
+    </dl>
   </section>
 </Base>

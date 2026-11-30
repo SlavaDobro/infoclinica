@@ -1,144 +1,208 @@
+import abdomen from '../assets/scans/abdomen.webp';
+import breast from '../assets/scans/breast.webp';
+import heart from '../assets/scans/heart.webp';
+import heartStill from '../assets/scans/heart-still.webp';
+import kidneys from '../assets/scans/kidneys.webp';
+import neck from '../assets/scans/neck.webp';
+import pelvis from '../assets/scans/pelvis.webp';
+import thyroid from '../assets/scans/thyroid.webp';
+
 /** Тексты и цены условные: перед продом заменить на данные клиники */
 
-export type Probe = 'linear' | 'convex' | 'phased';
-
-/** Пятно на схеме: x от -1 до 1 (поперёк), y от 0 до 1 (глубина) */
-export interface Blob {
-  x: number;
-  y: number;
-  rx: number;
-  ry: number;
-  /** яркость ткани, 0 = жидкость */
-  fill: number;
-  /** яркость контура */
-  rim?: number;
+export interface PrepStep {
+  /** за сколько часов до приёма */
+  hours: number;
+  text: string;
 }
 
 export interface Study {
   id: string;
   name: string;
-  probe: Probe;
-  depth: number;
-  frequency: string;
+  /** файл снимка и его неподвижный вариант */
+  image: string;
+  still: string;
+  alt: string;
+  caption: string;
+  /** подписи на снимке: текст, x %, y %, сторона */
+  labels: [string, number, number, ('left' | 'right')?][];
+  /** шкала аппарата: сантиметры, y % */
+  ticks: [number, number][];
+  /** точка на схеме тела, 0..300 на 0..520 */
+  body: [number, number];
   minutes: number;
   price: number;
-  prep: string;
-  blobs: Blob[];
+  looks: string;
+  prep: PrepStep[];
+  prepNote: string;
+  credit: { author: string; license: string; url: string };
 }
+
+const ruler = (from: number, start: number, step: number, count: number): [number, number][] =>
+  Array.from({ length: count }, (_, i) => [from + i, +(start + i * step).toFixed(1)]);
+
+const commons = (file: string) => `https://commons.wikimedia.org/wiki/File:${file}`;
 
 export const studies: Study[] = [
   {
     id: 'abdomen',
     name: 'Брюшная полость',
-    probe: 'convex',
-    depth: 16,
-    frequency: '2–5 МГц',
+    image: abdomen.src,
+    still: abdomen.src,
+    alt: 'УЗ-снимок печени и желчного пузыря',
+    caption: 'Печень и желчный пузырь',
+    labels: [
+      ['Печень', 29.7, 50.4],
+      ['Желчный пузырь', 62.3, 38.7],
+      ['Диафрагма', 22.9, 78.8],
+    ],
+    ticks: ruler(0, 8.6, 5.8, 16),
+    body: [128, 258],
     minutes: 25,
     price: 2400,
-    prep: 'Не ешьте 8 часов до исследования. За 2–3 дня уберите бобовые, свежие овощи, молоко и газировку.',
-    blobs: [
-      { x: -0.18, y: 0.5, rx: 0.5, ry: 0.28, fill: 0.5, rim: 0.65 },
-      { x: 0.22, y: 0.44, rx: 0.15, ry: 0.09, fill: 0.03, rim: 0.9 },
-      { x: -0.22, y: 0.5, rx: 0.07, ry: 0.035, fill: 0.04, rim: 0.7 },
-      { x: 0.02, y: 0.88, rx: 0.6, ry: 0.025, fill: 0.95 },
+    looks: 'Печень, желчный пузырь, поджелудочную железу, селезёнку',
+    prep: [
+      { hours: 72, text: 'Уберите бобовые, свежие овощи, молоко и газировку' },
+      { hours: 8, text: 'Поешьте в последний раз, дальше только вода' },
     ],
+    prepNote: 'Воду без газа пить можно. Если принимаете лекарства по часам, спросите врача, как быть в день приёма.',
+    credit: {
+      author: 'Ptrump16',
+      license: 'CC BY-SA 4.0',
+      url: commons('Gallbladder_and_common_bile_duct_ultrasound.jpg'),
+    },
   },
   {
     id: 'thyroid',
     name: 'Щитовидная железа',
-    probe: 'linear',
-    depth: 4,
-    frequency: '7–15 МГц',
+    image: thyroid.src,
+    still: thyroid.src,
+    alt: 'УЗ-снимок доли щитовидной железы',
+    caption: 'Доля щитовидной железы, поперечный срез',
+    labels: [
+      ['Щитовидная железа', 54.4, 37.2],
+      ['Сонная артерия', 25.2, 49],
+      ['Трахея', 86.5, 56.9, 'left'],
+    ],
+    ticks: ruler(1, 32.1, 33, 3),
+    body: [150, 128],
     minutes: 15,
     price: 1800,
-    prep: 'Подготовка не нужна. Снимите украшения с шеи и наденьте одежду без высокого ворота.',
-    blobs: [
-      { x: -0.36, y: 0.4, rx: 0.3, ry: 0.19, fill: 0.62, rim: 0.75 },
-      { x: 0.36, y: 0.4, rx: 0.3, ry: 0.19, fill: 0.62, rim: 0.75 },
-      { x: 0, y: 0.52, rx: 0.19, ry: 0.17, fill: 0.02, rim: 0.95 },
-      { x: -0.76, y: 0.5, rx: 0.1, ry: 0.1, fill: 0.02, rim: 0.8 },
-      { x: 0.76, y: 0.5, rx: 0.1, ry: 0.1, fill: 0.02, rim: 0.8 },
-      { x: 0.42, y: 0.39, rx: 0.07, ry: 0.06, fill: 0.2, rim: 0.85 },
-    ],
+    looks: 'Размеры долей, структуру, узлы, лимфоузлы шеи',
+    prep: [],
+    prepNote: 'Подготовка не нужна. Снимите украшения с шеи и наденьте одежду без высокого ворота.',
+    credit: {
+      author: 'Nevit Dilmen',
+      license: 'CC BY-SA 3.0',
+      url: commons('Thyroid_ultrasound_110317140714_1409400.jpg'),
+    },
   },
   {
     id: 'kidneys',
     name: 'Почки и мочевой пузырь',
-    probe: 'convex',
-    depth: 14,
-    frequency: '2–5 МГц',
+    image: kidneys.src,
+    still: kidneys.src,
+    alt: 'УЗ-снимок правой почки',
+    caption: 'Правая почка, продольный срез',
+    labels: [
+      ['Печень', 47.6, 29.2],
+      ['Паренхима почки', 38, 50.3, 'left'],
+      ['Почечный синус', 54.3, 46.8],
+    ],
+    ticks: ruler(0, 6, 5.87, 17),
+    body: [184, 292],
     minutes: 20,
     price: 1900,
-    prep: 'За час выпейте около литра воды без газа и не посещайте туалет до исследования.',
-    blobs: [
-      { x: 0, y: 0.48, rx: 0.5, ry: 0.19, fill: 0.36, rim: 0.85 },
-      { x: 0, y: 0.48, rx: 0.28, ry: 0.07, fill: 0.85 },
-      { x: -0.3, y: 0.46, rx: 0.06, ry: 0.05, fill: 0.16 },
-      { x: 0.3, y: 0.46, rx: 0.06, ry: 0.05, fill: 0.16 },
-    ],
-  },
-  {
-    id: 'pelvis',
-    name: 'Малый таз',
-    probe: 'convex',
-    depth: 12,
-    frequency: '3–6 МГц',
-    minutes: 20,
-    price: 2000,
-    prep: 'Для осмотра через живот придите с наполненным мочевым пузырём. Для внутреннего осмотра он должен быть пустым.',
-    blobs: [
-      { x: 0, y: 0.3, rx: 0.4, ry: 0.13, fill: 0.02, rim: 0.85 },
-      { x: 0.02, y: 0.62, rx: 0.32, ry: 0.15, fill: 0.55, rim: 0.75 },
-      { x: 0.02, y: 0.62, rx: 0.2, ry: 0.028, fill: 0.92 },
-      { x: 0.48, y: 0.62, rx: 0.1, ry: 0.06, fill: 0.25, rim: 0.7 },
-    ],
-  },
-  {
-    id: 'breast',
-    name: 'Молочные железы',
-    probe: 'linear',
-    depth: 4,
-    frequency: '7–15 МГц',
-    minutes: 20,
-    price: 2000,
-    prep: 'Запишитесь на 5–10 день цикла. Если цикла нет, подойдёт любой день.',
-    blobs: [
-      { x: 0, y: 0.16, rx: 1.1, ry: 0.07, fill: 0.2, rim: 0.4 },
-      { x: -0.15, y: 0.46, rx: 0.8, ry: 0.2, fill: 0.68 },
-      { x: 0.28, y: 0.44, rx: 0.13, ry: 0.085, fill: 0.03, rim: 0.85 },
-      { x: 0, y: 0.76, rx: 1.2, ry: 0.025, fill: 0.9 },
-    ],
-  },
-  {
-    id: 'neck',
-    name: 'Сосуды шеи',
-    probe: 'linear',
-    depth: 4,
-    frequency: '5–12 МГц',
-    minutes: 30,
-    price: 2600,
-    prep: 'За 2 часа не курите и не пейте кофе и крепкий чай. Об отмене лекарств спросите своего врача.',
-    blobs: [
-      { x: 0, y: 0.52, rx: 1.4, ry: 0.1, fill: 0.02, rim: 0.95 },
-      { x: 0, y: 0.25, rx: 1.4, ry: 0.06, fill: 0.04, rim: 0.6 },
-      { x: 0, y: 0.75, rx: 1.4, ry: 0.06, fill: 0.5 },
-    ],
+    looks: 'Размеры и структуру почек, камни, мочевой пузырь',
+    prep: [{ hours: 1, text: 'Выпейте около литра воды без газа и не ходите в туалет' }],
+    prepNote: 'Мочевой пузырь должен быть полным, иначе его стенки не видны.',
+    credit: {
+      author: 'Ptrump16',
+      license: 'CC BY-SA 4.0',
+      url: commons('Right_kidney_seen_on_abdominal_ultrasound.jpg'),
+    },
   },
   {
     id: 'heart',
     name: 'Сердце (ЭхоКГ)',
-    probe: 'phased',
-    depth: 16,
-    frequency: '2–4 МГц',
+    image: heart.src,
+    still: heartStill.src,
+    alt: 'Запись трёхмерной эхокардиографии: сердце сокращается',
+    caption: 'Запись трёхмерной ЭхоКГ. На обычном приёме снимок двухмерный',
+    labels: [],
+    ticks: [],
+    body: [166, 196],
     minutes: 30,
     price: 3000,
-    prep: 'Подготовка не нужна. Возьмите прошлые заключения ЭхоКГ и ЭКГ, если они есть.',
-    blobs: [
-      { x: -0.02, y: 0.55, rx: 0.56, ry: 0.34, fill: 0.55, rim: 0.7 },
-      { x: 0.2, y: 0.46, rx: 0.17, ry: 0.19, fill: 0.02, rim: 0.85 },
-      { x: -0.24, y: 0.46, rx: 0.15, ry: 0.17, fill: 0.03, rim: 0.8 },
-      { x: 0.18, y: 0.74, rx: 0.17, ry: 0.09, fill: 0.02, rim: 0.85 },
-      { x: -0.22, y: 0.74, rx: 0.15, ry: 0.09, fill: 0.03, rim: 0.8 },
+    looks: 'Камеры сердца, клапаны, сократимость',
+    prep: [],
+    prepNote: 'Подготовка не нужна. Возьмите прошлые заключения ЭхоКГ и ЭКГ, если они есть.',
+    credit: { author: 'Kjetil Lenes', license: 'CC BY-SA 3.0', url: commons('Apikal4D.gif') },
+  },
+  {
+    id: 'neck',
+    name: 'Сосуды шеи',
+    image: neck.src,
+    still: neck.src,
+    alt: 'Цветная допплерограмма сонной артерии',
+    caption: 'Сонная артерия, цветной допплер',
+    labels: [['Кровоток в сонной артерии', 56.4, 48.2]],
+    ticks: ruler(1, 30.6, 35.5, 2),
+    body: [174, 104],
+    minutes: 30,
+    price: 2600,
+    looks: 'Стенки артерий, бляшки, скорость кровотока',
+    prep: [{ hours: 2, text: 'Последняя сигарета и чашка кофе, дальше без них и без крепкого чая' }],
+    prepNote: 'Лекарства сами не отменяйте: спросите своего врача.',
+    credit: { author: 'Daniel W. Rickey', license: 'CC BY-SA 2.5', url: commons('ColourDopplerA.jpg') },
+  },
+  {
+    id: 'pelvis',
+    name: 'Малый таз',
+    image: pelvis.src,
+    still: pelvis.src,
+    alt: 'УЗ-снимок матки через брюшную стенку',
+    caption: 'Матка и мочевой пузырь, осмотр через живот',
+    labels: [
+      ['Матка', 43, 53.2],
+      ['Мочевой пузырь', 77.7, 44.8],
     ],
+    ticks: ruler(0, 0.6, 9.8, 11),
+    body: [150, 366],
+    minutes: 20,
+    price: 2000,
+    looks: 'Матку, яичники, мочевой пузырь',
+    prep: [{ hours: 1, text: 'Для осмотра через живот выпейте около литра воды' }],
+    prepNote: 'Для внутреннего осмотра пить не нужно: мочевой пузырь должен быть пустым.',
+    credit: {
+      author: 'Nevit Dilmen',
+      license: 'CC BY-SA 3.0',
+      url: commons('Ultrasound_Scan_ND_0110102459_1029260.png'),
+    },
+  },
+  {
+    id: 'breast',
+    name: 'Молочные железы',
+    image: breast.src,
+    still: breast.src,
+    alt: 'УЗ-снимок молочной железы',
+    caption: 'Протоки молочной железы',
+    labels: [
+      ['Млечный проток', 54.6, 30],
+      ['Ткань железы', 42.6, 75.7],
+    ],
+    ticks: ruler(0, 0, 26, 4),
+    body: [112, 200],
+    minutes: 20,
+    price: 2000,
+    looks: 'Ткань железы, протоки, узлы, лимфоузлы подмышек',
+    prep: [],
+    prepNote: 'Запишитесь на 5–10 день цикла. Если цикла нет, подойдёт любой день.',
+    credit: {
+      author: 'Nevit Dilmen',
+      license: 'CC BY-SA 3.0',
+      url: commons('Breast_ultrasound_10323162347_1627070.jpg'),
+    },
   },
 ];
+
+export const rubles = (value: number) => `${new Intl.NumberFormat('ru-RU').format(value)} ₽`;

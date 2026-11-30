@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { clinic, infoclinica } from '../config';
+import { studies } from '../data/studies';
 import { url } from '../lib/url';
 
 interface Props {
@@ -70,10 +71,28 @@ const path = Astro.url.pathname;
           <span class="text-mute">{clinic.hours}</span>
         </p>
         <p class="max-w-[46ch] text-sm text-mute">
-          Тестовый стенд для проверки онлайн-записи Инфоклиники. Врач, цены и телефон условные. Имеются
+          Тестовый стенд для проверки онлайн-записи Инфоклиники. Врач, цены и телефон условные, снимки для иллюстрации. Имеются
           противопоказания, нужна консультация специалиста.
         </p>
       </div>
+      <details class="wrap pb-8 text-sm text-mute">
+        <summary class="cursor-pointer">Авторы снимков</summary>
+        <p class="mt-3 max-w-[80ch]">
+          Снимки с Wikimedia Commons, обрезаны и дополнены подписями. Изменённые версии распространяются по тем же
+          лицензиям.
+        </p>
+        <ul class="mt-2 grid gap-x-8 sm:grid-cols-2">
+          {
+            studies.map((study) => (
+              <li>
+                {study.name}:{' '}
+                <a class="link" href={study.credit.url} target="_blank" rel="noopener">{study.credit.author}</a>,{' '}
+                {study.credit.license}
+              </li>
+            ))
+          }
+        </ul>
+      </details>
     </footer>
   </body>
 </html>
