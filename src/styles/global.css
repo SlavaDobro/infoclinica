@@ -1,50 +1,50 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/geologica/wght.css';
-@import '@fontsource-variable/golos-text';
+@import '@fontsource-variable/manrope';
 
+/* Цвета, скругления и шрифт из макета wr2 и приложения Инфоклиники */
 @theme {
-  --font-sans: 'Golos Text Variable', system-ui, sans-serif;
-  --font-display: 'Geologica Variable', 'Golos Text Variable', sans-serif;
+  --font-sans: 'Manrope Variable', system-ui, sans-serif;
 
-  --color-ink: #12283b;
-  --color-mute: #506272;
-  --color-line: #d3dde4;
-  --color-ground: #e9edef;
-  /* Синий из темы виджета Инфоклиники, чтобы iframe не спорил со страницей */
-  --color-lab: #006496;
-  --color-frost: #a9bcc9;
-  /* Жёлтый измерительных меток аппарата. Только запись и шкала */
-  --color-caliper: #f5c92e;
+  --color-ink: #212123;
+  --color-mute: #5f5f62;
+  --color-line: #dddee1;
+  --color-card: #f5f6f8;
+  --color-soft: #e1ebff;
+  --color-accent: #4685ff;
+  --color-accent-press: #4070f0;
+  /* Тот же синий темнее: мелкий текст на белом */
+  --color-link: #2f66dc;
+  --color-sky: #c8dfff;
+  --color-good: #29ba7d;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 5.5rem;
+    scroll-padding-top: 8rem;
   }
   body {
-    @apply bg-ground font-sans text-[1.0625rem] leading-relaxed text-ink antialiased;
+    @apply bg-white font-sans text-[1.0625rem] leading-relaxed text-ink antialiased;
   }
   h1,
   h2,
   h3 {
-    @apply font-display leading-[1.12] tracking-[-0.015em] text-balance;
+    @apply leading-[1.15] font-semibold tracking-[-0.02em] text-balance;
   }
   h1 {
-    @apply text-[clamp(2.1rem,1.4rem+3vw,3.75rem)] font-semibold;
+    @apply text-[clamp(2.1rem,1.5rem+2.6vw,3.5rem)];
   }
   h2 {
-    @apply text-[clamp(1.6rem,1.2rem+1.5vw,2.35rem)] font-medium;
+    @apply text-[clamp(1.55rem,1.25rem+1.2vw,2.15rem)];
   }
   h3 {
-    @apply text-xl font-medium;
+    @apply text-xl;
   }
   :focus-visible {
-    @apply outline-3 outline-offset-3 outline-lab;
+    @apply outline-3 outline-offset-3 outline-accent-press;
   }
-  .on-dark :focus-visible,
-  .on-dark label:has(:focus-visible) {
-    @apply outline-caliper;
+  .on-blue :focus-visible {
+    @apply outline-white;
   }
   button:not(:disabled),
   label {
@@ -62,50 +62,84 @@
     @apply mx-auto w-full max-w-[78rem] px-4 sm:px-8;
   }
   .btn {
-    @apply inline-flex min-h-12 items-center justify-center rounded-full px-6 py-2.5 text-center font-medium transition-colors;
+    @apply inline-flex min-h-13 items-center justify-center rounded-2xl px-6 py-3 text-center font-semibold transition-colors;
   }
   .btn-book {
-    @apply bg-caliper text-ink hover:bg-[#ffdb57];
+    @apply bg-accent text-white hover:bg-accent-press;
+  }
+  .btn-white {
+    @apply bg-white text-ink hover:bg-soft;
   }
   .btn-line {
-    @apply ring-1 ring-current ring-inset hover:bg-lab/8;
+    @apply bg-card text-ink hover:bg-soft;
   }
   .btn[aria-busy='true'] {
     cursor: progress;
   }
   .link {
-    @apply underline decoration-1 underline-offset-4 hover:decoration-2;
-  }
-  /* Две двери: в клинику и на видеосвязь */
-  .doors {
-    @apply grid sm:grid-cols-2;
-  }
-  .door {
-    @apply flex min-h-44 flex-col justify-between gap-6 bg-white p-6 text-left text-ink sm:min-h-60 sm:p-8;
-  }
-  .door + .door {
-    @apply bg-black text-white;
-  }
-  .door-name {
-    @apply font-display text-[clamp(2rem,1.4rem+2.6vw,3.75rem)] leading-none font-semibold tracking-tight;
-  }
-  .door-note {
-    @apply max-w-[38ch];
-  }
-  .door[aria-selected='false'] {
-    @apply opacity-60 hover:opacity-100;
-  }
-  .door[aria-selected='true'] {
-    box-shadow: inset 0 -8px 0 var(--color-caliper);
+    @apply text-link underline decoration-1 underline-offset-4 hover:decoration-2;
   }
 
-  /* Метка аппарата с подписью */
+  /* Карточка раздела из демо: серый фон, крупное скругление, стрелка справа */
+  .tile {
+    @apply block rounded-4xl bg-card p-6 transition-colors sm:p-7;
+  }
+  a.tile,
+  button.tile {
+    @apply hover:bg-soft;
+  }
+  .tile-arrow {
+    @apply shrink-0 text-ink/35;
+  }
+  .tile:hover .tile-arrow {
+    @apply text-accent;
+  }
+
+  /* Чёрный переключатель приёма */
+  .switch {
+    @apply inline-flex max-w-full rounded-full bg-card p-1;
+  }
+  .switch > button {
+    @apply min-h-12 rounded-full px-3.5 text-[0.95rem] font-semibold whitespace-nowrap sm:px-7 sm:text-base;
+  }
+  .switch > button[aria-selected='true'] {
+    @apply bg-ink text-white;
+  }
+
+  /* Пузыри с обложки приложения */
+  .bubbles {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .bubbles::before,
+  .bubbles::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.02) 30%, rgb(255 255 255 / 0.24));
+  }
+  .bubbles::before {
+    width: 19rem;
+    height: 19rem;
+    left: -7rem;
+    bottom: -8rem;
+  }
+  .bubbles::after {
+    width: 13rem;
+    height: 13rem;
+    left: 34%;
+    top: -6rem;
+  }
+
+  /* Метка на снимке */
   .mark {
-    @apply absolute flex -translate-y-1/2 items-center gap-1.5 text-caliper;
+    @apply absolute flex -translate-y-1/2 items-center gap-1.5 text-white;
     margin-left: -8.5px;
   }
   .mark > span {
-    @apply rounded-sm bg-black/70 px-1.5 py-0.5 text-[clamp(0.7rem,0.55rem+0.4vw,0.9rem)] leading-tight whitespace-nowrap;
+    @apply rounded-full bg-accent-press px-2.5 py-0.5 text-[clamp(0.7rem,0.55rem+0.4vw,0.875rem)] leading-snug font-semibold whitespace-nowrap;
   }
   .mark[data-side='left'] {
     @apply flex-row-reverse;
@@ -113,7 +147,7 @@
     transform: translateX(-100%);
   }
   .scan-in {
-    animation: scan-in 0.6s linear both;
+    animation: scan-in 0.5s linear both;
   }
   @keyframes scan-in {
     from {
@@ -124,99 +158,57 @@
     }
   }
 
-  /* Лента термобумаги со снимками */
-  .paper-strip {
-    @apply min-w-0 overflow-x-auto bg-[#f4f6f6] text-ink;
+  /* Выбор исследования */
+  .choices {
+    @apply flex min-w-0 snap-x gap-3 overflow-x-auto px-1 py-1;
     scrollbar-width: thin;
   }
-  .print {
-    @apply relative min-w-36 flex-1 border-l border-dashed border-[#b4c0c6] px-2.5 pt-2.5 pb-3 text-sm leading-tight first:border-l-0;
+  .choice {
+    @apply relative w-38 shrink-0 snap-start overflow-hidden rounded-3xl bg-card text-sm leading-tight font-semibold ring-2 ring-transparent transition-colors ring-inset hover:bg-soft xl:w-auto xl:min-w-0 xl:flex-1 xl:shrink;
   }
-  .print > span {
-    @apply mt-2 block;
+  .choice > img {
+    @apply block aspect-[4/3] w-full rounded-3xl border-4 border-transparent bg-black bg-clip-padding object-cover;
   }
-  .print:has(:checked) {
-    box-shadow: inset 0 6px 0 var(--color-caliper);
+  .choice > span {
+    @apply block px-4 pt-2 pb-4;
   }
-  .print:has(:checked) > span {
-    @apply font-semibold;
+  .choice:has(:checked) {
+    @apply bg-soft text-link ring-accent;
   }
-  .on-dark .print:has(:focus-visible) {
-    @apply outline-3 -outline-offset-4 outline-lab;
-  }
-  .print-frame {
-    @apply bg-[#f8fafa] p-2 pb-5 ring-1 ring-line;
+  .choice:has(:focus-visible) {
+    @apply outline-3 outline-accent-press;
   }
 
-  /* Точка на карте тела */
+  /* Точка на схеме тела */
   .spot {
-    @apply absolute grid size-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-caliper/70 hover:text-caliper;
+    @apply absolute grid size-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-accent ring-2 ring-sky hover:ring-accent;
   }
   .spot:has(:checked) {
-    @apply bg-caliper text-black;
+    @apply bg-accent text-white ring-accent;
   }
   .spot:has(:focus-visible) {
-    @apply outline-3 outline-offset-3;
+    @apply outline-3 outline-offset-3 outline-accent-press;
   }
 
-  /* Засечки на линии подготовки */
-  .notch {
-    position: relative;
+  /* Шаги, как в мастере записи */
+  .step-dot {
+    @apply grid size-9 shrink-0 place-items-center rounded-full bg-soft text-sm font-bold text-link tabular-nums;
   }
-  .notch::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 1.1rem;
-    width: 18px;
-    height: 3px;
-    background: var(--color-ink);
-  }
-  .notch-now::before {
-    width: 24px;
-    height: 10px;
-    top: 0.9rem;
-    background: var(--color-caliper);
+  .step-dot-now {
+    @apply bg-accent text-white;
   }
   .range {
-    @apply block h-11 w-full cursor-grab accent-lab active:cursor-grabbing;
+    @apply block h-11 w-full cursor-grab accent-accent active:cursor-grabbing;
   }
 
-  /* Ожидание: луч качается внутри сектора */
-  .sweep {
-    width: 7rem;
-    aspect-ratio: 1.3;
-    clip-path: polygon(36% 0, 64% 0, 100% 88%, 78% 97%, 50% 100%, 22% 97%, 0 88%);
-    background: var(--color-line);
-    position: relative;
-    overflow: hidden;
-  }
-  .sweep::after {
-    content: '';
-    position: absolute;
-    left: 50%;
-    top: -35%;
-    width: 8%;
-    height: 150%;
-    background: var(--color-lab);
-    transform-origin: 50% 0;
-    animation: sweep 1.4s ease-in-out infinite alternate;
-  }
-  @keyframes sweep {
-    from {
-      transform: translateX(-50%) rotate(28deg);
-    }
-    to {
-      transform: translateX(-50%) rotate(-28deg);
-    }
+  .spinner {
+    @apply size-12 rounded-full border-4 border-soft border-t-accent;
+    animation: spin 0.9s linear infinite;
   }
   @media (prefers-reduced-motion: reduce) {
-    .scan-in {
+    .scan-in,
+    .spinner {
       animation: none;
-    }
-    .sweep::after {
-      animation: none;
-      transform: translateX(-50%);
     }
   }
 }

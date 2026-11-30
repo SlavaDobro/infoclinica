@@ -11,10 +11,10 @@ export default function BodyMap() {
   const study = studies.find((item) => item.id === id) ?? studies[0];
 
   return (
-    <fieldset className="grid min-w-0 gap-x-10 gap-y-8 lg:grid-cols-[19rem_minmax(0,1fr)] lg:items-center">
+    <fieldset className="tile grid min-w-0 gap-x-10 gap-y-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-center">
       <legend className="sr-only">Выберите область на схеме тела</legend>
-      <div className="relative mx-auto aspect-[300/520] w-full max-w-[19rem]">
-        <svg viewBox="0 0 300 520" className="absolute inset-0 size-full" fill="none" stroke="#6d7f8b" strokeWidth="2" aria-hidden="true">
+      <div className="relative mx-auto aspect-[300/520] w-full max-w-[17rem]">
+        <svg viewBox="0 0 300 520" className="absolute inset-0 size-full" fill="none" stroke="#4685FF" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
           <ellipse cx="150" cy="52" rx="33" ry="43" />
           <path d={LEFT} />
           <path d={RIGHT} />
@@ -28,19 +28,19 @@ export default function BodyMap() {
             style={{ left: `${(item.body[0] / 300) * 100}%`, top: `${(item.body[1] / 520) * 100}%` }}
           >
             <input type="radio" name="body" className="sr-only" aria-label={item.name} checked={item.id === id} onChange={() => setId(item.id)} />
-            <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
-              <path d="M11 0v22M0 11h22" stroke="currentColor" strokeWidth="2" />
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+              <path d="M7 0v14M0 7h14" stroke="currentColor" strokeWidth="2.5" />
             </svg>
           </label>
         ))}
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_15rem] xl:items-center">
+      <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_15rem] xl:items-center">
         <Scan study={study} />
         <div aria-live="polite">
-          <p className="font-display text-2xl font-medium">{study.name}</p>
-          <p className="mt-2 text-frost">{study.looks}</p>
-          <p className="mt-4 tabular-nums">
+          <h3 className="text-2xl">{study.name}</h3>
+          <p className="mt-2 text-mute">{study.looks}</p>
+          <p className="mt-4 font-semibold tabular-nums">
             {rubles(study.price)}, {study.minutes} минут
           </p>
         </div>

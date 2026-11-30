@@ -11,10 +11,7 @@ const clock = (minutes: number) => {
 
 /** Пересчитывает подготовку под время приёма, которое назовёт пациент */
 function when(appointment: number, hours: number) {
-  if (hours >= 24) {
-    const days = Math.round(hours / 24);
-    return { time: `За ${days} дня`, day: 'до приёма' };
-  }
+  if (hours >= 24) return { time: `За ${Math.round(hours / 24)} дня`, day: 'до приёма' };
   const at = appointment - hours * 60;
   return { time: clock(at), day: at < 0 ? 'накануне вечером' : at < 6 * 60 ? 'ночью перед приёмом' : 'в день приёма' };
 }
@@ -24,17 +21,14 @@ export default function PrepClock({ study }: { study: Study }) {
   const id = useId();
 
   return (
-    <section className="wrap py-16 sm:py-24" aria-labelledby={`${id}-title`}>
-      <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[22rem_1fr]">
-        <div>
-          <h2 id={`${id}-title`}>Подготовка по часам</h2>
-          <p className="mt-4 text-mute">
-            Подвиньте время приёма, и мы посчитаем подготовку. Сейчас выбрано: {study.name}.
-          </p>
-          <label htmlFor={id} className="mt-8 block text-mute">
-            Приём в
+    <section className="wrap pb-16 sm:pb-20" aria-labelledby={`${id}-title`}>
+      <h2 id={`${id}-title`}>Подготовка по часам</h2>
+      <div className="mt-5 grid gap-4 lg:grid-cols-[22rem_1fr]">
+        <div className="tile">
+          <label htmlFor={id} className="text-mute">
+            Во сколько приём
           </label>
-          <output htmlFor={id} className="block font-display text-7xl font-semibold tracking-tight tabular-nums">
+          <output htmlFor={id} className="mt-1 block text-6xl font-semibold tracking-tight text-accent tabular-nums">
             {clock(time)}
           </output>
           <input
@@ -54,28 +48,37 @@ export default function PrepClock({ study }: { study: Study }) {
           </div>
         </div>
 
-        <div className="self-center" aria-live="polite">
-          <ol className="border-l-3 border-ink">
-            {study.prep.map((step) => {
+        <div className="tile" aria-live="polite">
+          <h3>{study.name}</h3>
+          <ol className="mt-5 grid gap-5">
+            {study.prep.map((step, i) => {
               const at = when(time, step.hours);
               return (
-                <li key={step.text} className="notch grid gap-x-8 pb-9 pl-8 sm:grid-cols-[11rem_1fr]">
-                  <p>
-                    <span className="block font-display text-3xl font-medium tabular-nums">{at.time}</span>
-                    <span className="text-sm text-mute">{at.day}</span>
-                  </p>
-                  <p className="pt-1 text-lg">{step.text}</p>
+                <li key={step.text} className="flex gap-4">
+                  <span className="step-dot" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  <div className="grid gap-x-6 sm:grid-cols-[11rem_1fr]">
+                    <p className="leading-tight">
+                      <span className="block text-2xl font-semibold tabular-nums">{at.time}</span>
+                      <span className="text-sm text-mute">{at.day}</span>
+                    </p>
+                    <p className="pt-1">{step.text}</p>
+                  </div>
                 </li>
               );
             })}
-            <li className="notch notch-now grid gap-x-8 pl-8 sm:grid-cols-[11rem_1fr]">
-              <p className="font-display text-3xl font-medium tabular-nums">{clock(time)}</p>
-              <p className="pt-1 text-lg">
-                {study.prep.length > 0 ? 'Приходите на УЗИ' : 'Приходите на УЗИ, заранее ничего делать не нужно'}
-              </p>
+            <li className="flex gap-4">
+              <span className="step-dot step-dot-now" aria-hidden="true">
+                {study.prep.length + 1}
+              </span>
+              <div className="grid gap-x-6 sm:grid-cols-[11rem_1fr]">
+                <p className="text-2xl leading-tight font-semibold tabular-nums">{clock(time)}</p>
+                <p className="pt-1">{study.prep.length > 0 ? 'Приходите на УЗИ' : 'Приходите на УЗИ, заранее ничего делать не нужно'}</p>
+              </div>
             </li>
           </ol>
-          <p className="mt-8 max-w-[58ch] text-mute">{study.prepNote}</p>
+          <p className="mt-6 max-w-[62ch] text-mute">{study.prepNote}</p>
         </div>
       </div>
     </section>

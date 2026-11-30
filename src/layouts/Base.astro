@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import AppBanner from '../components/AppBanner.astro';
 import { clinic, infoclinica } from '../config';
 import { studies } from '../data/studies';
 import { url } from '../lib/url';
@@ -24,29 +25,26 @@ const path = Astro.url.pathname;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#4685FF" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <link rel="icon" type="image/png" href={url('/favicon.png')} />
     <link rel="preconnect" href={infoclinica.host} crossorigin="use-credentials" />
   </head>
   <body class="flex min-h-screen flex-col">
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-4">К содержанию</a>
-    <header class="sticky top-0 z-40 border-b border-line bg-white">
-      <div class="wrap flex min-h-16 flex-wrap items-center gap-x-8 gap-y-1 py-2">
-        <a href={url('/uslugi/uzi/')} class="flex items-center gap-3 font-display text-lg font-semibold">
-          <svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true">
-            <path d="M10.5 1h9L29 20.5C25 23.6 20.2 25 15 25S5 23.6 1 20.5Z" fill="#006496"></path>
-            <path d="M15 9v8M11 13h8" stroke="#F5C92E" stroke-width="2"></path>
-          </svg>
-          {clinic.name}
+    <header class="sticky top-0 z-40 bg-white">
+      <div class="wrap flex min-h-18 flex-wrap items-center gap-x-9 gap-y-1 py-3">
+        <a href={url('/uslugi/uzi/')} class="shrink-0" aria-label="Инфоклиника, на главную">
+          <img src={url('/logo.svg')} alt="Инфоклиника.ru" width="251" height="48" class="h-9 w-auto sm:h-11" />
         </a>
-        <nav class="order-3 flex w-full gap-x-6 sm:order-none sm:w-auto" aria-label="Разделы">
+        <nav class="order-3 flex w-full gap-x-6 font-semibold md:order-none md:w-auto" aria-label="Разделы">
           {
             nav.map((item) => (
               <a
                 href={item.href}
                 aria-current={path === item.href ? 'page' : undefined}
-                class="border-b-2 border-transparent py-1.5 text-mute hover:text-ink aria-[current]:border-lab aria-[current]:text-ink"
+                class="py-1.5 text-mute hover:text-ink aria-[current]:text-link"
               >
                 {item.label}
               </a>
@@ -54,24 +52,30 @@ const path = Astro.url.pathname;
           }
         </nav>
         <div class="ml-auto flex items-center gap-6">
-          <a href={clinic.phoneHref} class="hidden tabular-nums lg:block">{clinic.phone}</a>
-          <a href={infoclinica.host} target="_blank" rel="noopener" class="link hidden text-sm sm:block">Личный кабинет</a>
+          <a href={clinic.phoneHref} class="hidden font-semibold tabular-nums lg:block">{clinic.phone}</a>
+          <a href={infoclinica.host} target="_blank" rel="noopener" class="btn btn-book min-h-11 px-4 py-2 text-sm sm:px-6 sm:text-base">
+            <span class="sm:hidden">Войти</span><span class="hidden sm:inline">Вход в кабинет</span>
+          </a>
         </div>
       </div>
     </header>
 
     <main id="main" class="flex-1">
       <slot />
+      <AppBanner />
     </main>
 
-    <footer class="border-t border-line bg-white">
-      <div class="wrap flex flex-wrap justify-between gap-x-12 gap-y-4 py-10">
-        <p>
-          <a href={clinic.phoneHref} class="font-display text-xl tabular-nums">{clinic.phone}</a><br />
-          <span class="text-mute">{clinic.hours}</span>
-        </p>
+    <footer class="bg-card">
+      <div class="wrap flex flex-wrap items-start justify-between gap-x-12 gap-y-6 py-10">
+        <div>
+          <img src={url('/logo.svg')} alt="Инфоклиника.ru" width="251" height="48" class="h-9 w-auto" />
+          <p class="mt-4">
+            <a href={clinic.phoneHref} class="text-xl font-semibold tabular-nums">{clinic.phone}</a><br />
+            <span class="text-mute">{clinic.hours}</span>
+          </p>
+        </div>
         <p class="max-w-[46ch] text-sm text-mute">
-          Тестовый стенд для проверки онлайн-записи Инфоклиники. Врач, цены и телефон условные, снимки для иллюстрации. Имеются
+          Тестовый стенд для проверки онлайн-записи. Врач, цены и телефон условные, снимки для иллюстрации. Имеются
           противопоказания, нужна консультация специалиста.
         </p>
       </div>

@@ -51,37 +51,37 @@
   });
 </script>
 
-<div class="on-dark grid gap-6 bg-black p-5 text-white sm:grid-cols-[16rem_1fr] sm:items-center sm:p-7">
-  <div class="relative aspect-[4/3] overflow-hidden bg-[#14191c]">
+<div class="tile grid gap-6 sm:grid-cols-[16rem_1fr] sm:items-center">
+  <div class="relative aspect-[4/3] overflow-hidden rounded-3xl bg-soft">
     {#if status === 'on'}
       <!-- svelte-ignore a11y_media_has_caption -->
       <video bind:this={video} autoplay muted playsinline class="size-full -scale-x-100 object-cover"></video>
-      <div class="absolute inset-x-0 bottom-0 h-1.5 bg-white/20">
-        <div class="h-full bg-caliper" style="width: {level * 100}%"></div>
+      <div class="absolute inset-x-0 bottom-0 h-1.5 bg-white/50">
+        <div class="h-full bg-accent" style="width: {level * 100}%"></div>
       </div>
     {:else}
-      <svg viewBox="0 0 80 60" class="absolute inset-0 size-full text-frost/50" fill="none" stroke="currentColor" aria-hidden="true">
+      <svg viewBox="0 0 80 60" class="absolute inset-0 size-full text-accent" fill="none" stroke="currentColor" aria-hidden="true">
         <circle cx="40" cy="24" r="9" /><path d="M20 54c2-12 10-17 20-17s18 5 20 17" />
       </svg>
     {/if}
   </div>
   <div aria-live="polite">
     {#if status === 'on'}
-      <p class="font-display text-xl font-medium">{heard ? 'Камера и микрофон работают' : 'Видим вас. Скажите что-нибудь'}</p>
-      <p class="mt-2 text-frost">{heard ? 'Можно выбирать время консультации.' : 'Полоска под изображением должна двигаться.'}</p>
-      <button class="btn btn-line mt-5" onclick={stop}>Выключить камеру</button>
+      <p class="text-xl font-semibold">{heard ? 'Камера и микрофон работают' : 'Видим вас. Скажите что-нибудь'}</p>
+      <p class="mt-2 text-mute">{heard ? 'Можно выбирать время консультации.' : 'Полоска под изображением должна двигаться.'}</p>
+      <button class="btn btn-book mt-5" onclick={stop}>Выключить камеру</button>
     {:else if status === 'denied'}
-      <p class="font-display text-xl font-medium">Браузер не пустил к камере</p>
-      <p class="mt-2 text-frost">Нажмите на значок слева от адреса сайта, разрешите камеру и микрофон и проверьте снова.</p>
-      <button class="btn btn-line mt-5" onclick={start}>Проверить снова</button>
+      <p class="text-xl font-semibold">Браузер не пустил к камере</p>
+      <p class="mt-2 text-mute">Нажмите на значок слева от адреса сайта, разрешите камеру и микрофон и проверьте снова.</p>
+      <button class="btn btn-book mt-5" onclick={start}>Проверить снова</button>
     {:else if status === 'missing'}
-      <p class="font-display text-xl font-medium">Камера или микрофон не найдены</p>
-      <p class="mt-2 text-frost">Подключите их или откройте страницу с телефона.</p>
-      <button class="btn btn-line mt-5" onclick={start}>Проверить снова</button>
+      <p class="text-xl font-semibold">Камера или микрофон не найдены</p>
+      <p class="mt-2 text-mute">Подключите их или откройте страницу с телефона.</p>
+      <button class="btn btn-book mt-5" onclick={start}>Проверить снова</button>
     {:else}
-      <p class="font-display text-xl font-medium">Проверьте связь до приёма</p>
-      <p class="mt-2 text-frost">Покажем, что увидит и услышит врач. Изображение никуда не отправляется.</p>
-      <button class="btn btn-line mt-5" onclick={start} disabled={status === 'asking'}>
+      <p class="text-xl font-semibold">Проверьте связь до приёма</p>
+      <p class="mt-2 text-mute">Покажем, что увидит и услышит врач. Изображение никуда не отправляется.</p>
+      <button class="btn btn-book mt-5" onclick={start} disabled={status === 'asking'}>
         {status === 'asking' ? 'Ждём разрешения' : 'Проверить камеру и микрофон'}
       </button>
     {/if}

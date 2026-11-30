@@ -9,9 +9,9 @@ import { url } from '../../../lib/url';
 // Настоящая последовательность приёма, минуты условные
 const timeline = [
   { minute: 0, title: 'Заходите в кабинет', text: 'Отдаёте направление и прошлые заключения, если они есть.' },
-  { minute: 3, title: 'Гель на кожу', text: 'Он убирает воздух между датчиком и кожей. Сначала прохладно, следов на одежде не остаётся.' },
+  { minute: 3, title: 'Гель на кожу', text: 'Убирает воздух между датчиком и кожей. Следов на одежде не остаётся.' },
   { minute: 5, title: 'Врач ведёт датчиком', text: 'Просит повернуться или задержать дыхание. Не больно, облучения нет.' },
-  { minute: 20, title: 'Замеры и снимки', text: 'На экране ставит метки, печатает снимки на термобумаге.' },
+  { minute: 20, title: 'Замеры и снимки', text: 'На экране ставит метки и печатает снимки.' },
   { minute: 25, title: 'Заключение у вас', text: 'С ним идёте к лечащему врачу: диагноз ставит он.' },
 ];
 
@@ -24,36 +24,37 @@ const questions = [
 
 <Base title="УЗИ: запись онлайн, цены и подготовка" description="Выберите исследование, узнайте подготовку и цену, запишитесь на УЗИ онлайн.">
   <StudyPicker client:load>
-    <BookButton client:load target={targets.uzi} label="Записаться на УЗИ" />
+    <BookButton client:load target={targets.uzi} label="Записаться на УЗИ" variant="white" />
   </StudyPicker>
 
-  <section class="bg-white py-16 sm:py-24">
-    <div class="wrap">
-      <h2>Приём по минутам</h2>
-      <ol class="mt-10">
-        {
-          timeline.map((item) => (
-            <li class="grid grid-cols-[4.5rem_1fr] gap-x-6 border-t border-ink py-6 sm:grid-cols-[9rem_16rem_1fr] sm:items-baseline">
-              <span class="font-display text-5xl leading-none font-semibold tracking-tight tabular-nums sm:text-6xl">{item.minute}<span class="ml-1 text-base font-normal tracking-normal text-mute">мин</span></span>
-              <h3 class="self-center sm:self-auto">{item.title}</h3>
-              <p class="col-start-2 mt-1 max-w-[52ch] text-mute sm:col-start-3 sm:mt-0">{item.text}</p>
-            </li>
-          ))
-        }
-      </ol>
-    </div>
+  <section class="wrap pb-16 sm:pb-20">
+    <h2>Приём по минутам</h2>
+    <ol class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      {
+        timeline.map((item) => (
+          <li class="tile">
+            <p class="text-4xl leading-none font-semibold tracking-tight text-accent tabular-nums">
+              {item.minute}
+              <span class="ml-1 text-base font-medium tracking-normal text-mute">мин</span>
+            </p>
+            <h3 class="mt-5 text-lg">{item.title}</h3>
+            <p class="mt-2 text-base text-mute">{item.text}</p>
+          </li>
+        ))
+      }
+    </ol>
   </section>
 
-  <section class="wrap grid gap-x-20 gap-y-14 py-16 sm:py-24 lg:grid-cols-2">
+  <section class="wrap grid gap-x-8 gap-y-12 pb-16 sm:pb-24 lg:grid-cols-2">
     <div>
       <h2>Цены</h2>
-      <ul class="mt-6 tabular-nums">
+      <ul class="tile mt-5 divide-y divide-line py-2 tabular-nums sm:py-3">
         {
           studies.map((study) => (
-            <li class="flex items-center gap-5 border-t border-line py-3">
-              <img src={study.still} alt="" width="1000" height="760" loading="lazy" class="aspect-square w-14 bg-black object-cover" />
+            <li class="flex items-center gap-4 py-3">
+              <img src={study.still} alt="" width="1000" height="760" loading="lazy" class="aspect-square w-14 rounded-2xl bg-black object-cover" />
               <span class="flex-1">{study.name}</span>
-              <span class="whitespace-nowrap">{rubles(study.price)}</span>
+              <span class="font-semibold whitespace-nowrap">{rubles(study.price)}</span>
             </li>
           ))
         }
@@ -61,23 +62,26 @@ const questions = [
     </div>
     <div>
       <h2>Частые вопросы</h2>
-      <div class="mt-6">
+      <div class="mt-5 grid gap-4">
         {
           questions.map((item) => (
-            <details class="group border-t border-line py-4">
-              <summary class="flex cursor-pointer items-center justify-between gap-6 font-medium">
+            <details class="group tile py-5 sm:py-5">
+              <summary class="flex cursor-pointer items-center justify-between gap-6 font-semibold">
                 {item.q}
-                <span class="text-2xl leading-none transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+                <span class="text-2xl leading-none text-accent transition-transform group-open:rotate-45" aria-hidden="true">+</span>
               </summary>
               <p class="mt-3 max-w-[58ch] text-mute">{item.a}</p>
             </details>
           ))
         }
+        <a href={url('/vrachi/uzist/')} class="tile flex items-center justify-between gap-6">
+          <span>
+            <span class="block text-xl font-semibold">К врачу</span>
+            <span class="text-mute">исследование проводит Ирина Соколова</span>
+          </span>
+          <svg class="tile-arrow" width="26" height="18" viewBox="0 0 26 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 9h23M16 1l8 8-8 8"></path></svg>
+        </a>
       </div>
-      <p class="mt-8 border-t border-line pt-6">
-        Исследование проводит Ирина Соколова.{' '}
-        <a href={url('/vrachi/uzist/')} class="link text-lab">Расписание врача</a>
-      </p>
     </div>
   </section>
 </Base>

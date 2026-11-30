@@ -15,7 +15,7 @@ export default function Scan({ study }: { study: Study }) {
 
   return (
     <figure>
-      <div className="relative aspect-[1000/760] overflow-hidden bg-black">
+      <div className="relative aspect-[1000/760] overflow-hidden rounded-3xl bg-black">
         <div key={study.id} className={`absolute inset-0 ${changed ? 'scan-in' : ''}`}>
           <picture>
             <source srcSet={study.still} media="(prefers-reduced-motion: reduce)" />
@@ -31,7 +31,7 @@ export default function Scan({ study }: { study: Study }) {
           ))}
         </div>
         {study.ticks.length > 0 && (
-          <div className="absolute inset-y-0 right-0 w-10 text-caliper" aria-hidden="true">
+          <div className="absolute inset-y-3 right-3 w-10 text-sky" aria-hidden="true">
             {study.ticks.map(([cm, y]) => (
               <span
                 key={cm}
@@ -46,7 +46,7 @@ export default function Scan({ study }: { study: Study }) {
           </div>
         )}
       </div>
-      <figcaption className="mt-3 text-sm text-frost">
+      <figcaption className="mt-3 text-sm">
         {study.caption}
         {study.ticks.length > 0 && '. Шкала справа в сантиметрах'}
       </figcaption>

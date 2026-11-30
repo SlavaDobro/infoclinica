@@ -6,7 +6,7 @@
     target,
     label = 'Записаться',
     variant = 'book',
-  }: { target: Target; label?: string; variant?: 'book' | 'line' } = $props();
+  }: { target: Target; label?: string; variant?: 'book' | 'line' | 'white' } = $props();
 
   let status = $state<'idle' | 'loading' | 'error'>('idle');
 
@@ -34,7 +34,7 @@
   {#if status === 'error'}
     <span class="max-w-[36ch] text-sm" role="alert">
       Запись не открылась.
-      <a class="link" href={directUrl(target)} target="_blank" rel="noopener">Открыть личный кабинет</a>
+      <a class="underline underline-offset-4" href={directUrl(target)} target="_blank" rel="noopener">Открыть личный кабинет</a>
     </span>
   {/if}
 </span>

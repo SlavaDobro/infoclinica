@@ -1,0 +1,31 @@
+---
+import clinic from '../assets/app/clinic.webp';
+import specialists from '../assets/app/specialists.webp';
+import time from '../assets/app/time.webp';
+
+const screens = [
+  { src: clinic.src, alt: 'Экран приложения: запись на приём' },
+  { src: specialists.src, alt: 'Экран приложения: выбор специалиста' },
+  { src: time.src, alt: 'Экран приложения: выбор даты и времени' },
+];
+---
+
+<section class="wrap pb-16 sm:pb-24">
+  <div class="on-blue bubbles grid gap-x-10 gap-y-8 rounded-4xl bg-accent px-6 pt-8 text-white sm:px-10 lg:grid-cols-[1fr_36rem] lg:items-center lg:pt-0">
+    <div class="lg:py-12">
+      <h2>Запись в приложении</h2>
+      <p class="mt-4 max-w-[40ch] text-lg">Записывайтесь к врачу, смотрите медкарту и подключайте родных в одном приложении.</p>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <a class="btn btn-white" href="https://play.google.com/store/apps/details?id=ru.clinicainfo.medcabinet" target="_blank" rel="noopener">Google Play</a>
+        <a class="btn btn-white" href="https://itunes.apple.com/us/app/infoklinika.ru/id1103725972" target="_blank" rel="noopener">App Store</a>
+      </div>
+    </div>
+    <div class="grid h-72 grid-cols-2 gap-5 overflow-hidden sm:h-96 sm:grid-cols-3 lg:pt-10">
+      {
+        screens.map((screen, i) => (
+          <img src={screen.src} alt={screen.alt} width="317" height="656" loading="lazy" class:list={['w-full', i === 2 && 'hidden sm:block']} />
+        ))
+      }
+    </div>
+  </div>
+</section>

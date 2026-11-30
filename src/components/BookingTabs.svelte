@@ -7,13 +7,14 @@
   type TabId = 'clinic' | 'online';
 
   const tabs: { id: TabId; label: string; note: string }[] = [
-    { id: 'clinic', label: 'В клинике', note: 'УЗИ, анализы, осмотр. Приходите за 10 минут до приёма с паспортом.' },
-    { id: 'online', label: 'По видео', note: 'Вопросы врачу, разбор заключений и анализов. Нужны камера и микрофон.' },
+    { id: 'clinic', label: 'Очный приём', note: 'Приходите за 10 минут до приёма с паспортом.' },
+    { id: 'online', label: 'Онлайн консультация', note: 'Врач ответит по видеосвязи. Нужны камера, микрофон и стабильный интернет.' },
   ];
 
   let active = $state<TabId>('clinic');
   let mounted = $state(false);
   const buttons: HTMLButtonElement[] = $state([]);
+  const note = $derived(tabs.find((tab) => tab.id === active)!.note);
 
   onMount(() => {
     if (location.hash === '#online') active = 'online';
@@ -34,26 +35,25 @@
   }
 </script>
 
-<div class="doors" role="tablist" aria-label="Как пройдёт приём">
-  {#each tabs as tab, i (tab.id)}
-    <button
-      bind:this={buttons[i]}
-      id="tab-{tab.id}"
-      role="tab"
-      class="door"
-      aria-selected={active === tab.id}
-      aria-controls="panel"
-      tabindex={active === tab.id ? 0 : -1}
-      onclick={() => pick(tab.id)}
-      onkeydown={onKey}
-    >
-      <span class="door-name">{tab.label}</span>
-      <span class="door-note">{tab.note}</span>
-    </button>
-  {/each}
+<div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+  <div class="switch" role="tablist" aria-label="Как пройдёт приём">
+    {#each tabs as tab, i (tab.id)}
+      <button
+        bind:this={buttons[i]}
+        id="tab-{tab.id}"
+        role="tab"
+        aria-selected={active === tab.id}
+        aria-controls="panel"
+        tabindex={active === tab.id ? 0 : -1}
+        onclick={() => pick(tab.id)}
+        onkeydown={onKey}>{tab.label}</button
+      >
+    {/each}
+  </div>
+  <p class="text-mute">{note}</p>
 </div>
 
-<div id="panel" role="tabpanel" aria-labelledby="tab-{active}" class="grid gap-8 pt-8">
+<div id="panel" role="tabpanel" aria-labelledby="tab-{active}" class="grid gap-4 pt-6">
   {#if active === 'online'}
     <DeviceCheck />
   {/if}
