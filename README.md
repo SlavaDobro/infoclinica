@@ -43,6 +43,12 @@ npm run build
 
 Готовая статика появится в `dist/`. Для подпапки: `SITE_BASE=/test npm run build`.
 
+## GitHub Pages
+
+Push в `main` собирает и публикует сайт: https://slavadobro.github.io/infoclinica/
+
+На Pages включён режим `link`: кнопки открывают расписание в личном кабинете. Встроенный виджет там не покажется, пока домен не разрешён Инфоклиникой (см. ниже). Чтобы включить его, задайте в Settings, Secrets and variables, Actions, Variables переменную `IC_MODE=embed`, а адрес ЛК в `IC_HOST`.
+
 ## Настройки
 
 Все параметры перечислены в `.env.example`, значения по умолчанию в `src/config.ts`. Тексты и цены исследований лежат в `src/data/studies.ts`.

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { targets } from '../config';
+  import { infoclinica, targets } from '../config';
   import BookingWidget from './BookingWidget.svelte';
 
   type TabId = 'clinic' | 'online';
@@ -60,7 +60,7 @@
 
 <div id="panel" role="tabpanel" aria-labelledby="tab-{active}" class="pt-6">
   <p class="mb-6 max-w-[80ch] text-mute">{note}</p>
-  <div class="min-h-[700px]">
+  <div class={infoclinica.mode === 'link' ? '' : 'min-h-[700px]'}>
     {#if mounted}
       {#key active}
         <BookingWidget target={targets[active]} lazy={false} />

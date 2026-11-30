@@ -14,6 +14,8 @@ export const infoclinica = {
   /** Обязателен для ссылки на врача: без филиала виджет не запрашивает расписание */
   filial: env.PUBLIC_IC_FILIAL || '1',
   cashid: env.PUBLIC_IC_CASHID || '',
+  /** embed = виджет на странице, link = кнопки открывают расписание в ЛК */
+  mode: env.PUBLIC_IC_MODE === 'link' ? 'link' : 'embed',
   /** Новый макет виджета (wr2), как в демо Инфоклиники */
   wr2: true,
 };

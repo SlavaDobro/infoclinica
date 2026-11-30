@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Target } from '../config';
+  import { infoclinica, type Target } from '../config';
   import { directUrl, openWidget } from '../lib/infoclinica';
 
   let {
@@ -24,9 +24,13 @@
 </script>
 
 <span class="inline-flex flex-col items-start gap-2">
-  <button class="btn btn-{variant}" onclick={open} aria-busy={status === 'loading'}>
-    {status === 'loading' ? 'Открываем запись' : label}
-  </button>
+  {#if infoclinica.mode === 'link'}
+    <a class="btn btn-{variant}" href={directUrl(target)} target="_blank" rel="noopener">{label}</a>
+  {:else}
+    <button class="btn btn-{variant}" onclick={open} aria-busy={status === 'loading'}>
+      {status === 'loading' ? 'Открываем запись' : label}
+    </button>
+  {/if}
   {#if status === 'error'}
     <span class="max-w-[36ch] text-sm" role="alert">
       Запись не открылась.

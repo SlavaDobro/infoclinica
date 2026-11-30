@@ -1,15 +1,18 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { clinic, type Target } from '../config';
+  import { clinic, infoclinica, type Target } from '../config';
   import { directUrl, openWidget } from '../lib/infoclinica';
 
   let { target, lazy = true }: { target: Target; lazy?: boolean } = $props();
 
-  let host: HTMLDivElement;
+  const linkOnly = infoclinica.mode === 'link';
+
+  let host: HTMLDivElement | undefined = $state();
   let status = $state<'loading' | 'ready' | 'error'>('loading');
   let close: (() => void) | undefined;
 
   function start() {
+    if (!host) return;
     close?.();
     status = 'loading';
     close = openWidget(target, host, {
@@ -19,6 +22,7 @@
   }
 
   onMount(() => {
+    if (linkOnly || !host) return;
     if (!lazy) {
       start();
       return () => close?.();
@@ -39,6 +43,16 @@
   });
 </script>
 
+{#if linkOnly}
+<div class="rounded-lg bg-white px-6 py-12 ring-1 ring-line sm:px-10">
+  <p class="font-display text-2xl font-medium">Расписание в личном кабинете</p>
+  <p class="mt-3 max-w-[60ch] text-mute">Свободное время откроется в новой вкладке. Выберите день и час и подтвердите запись.</p>
+  <div class="mt-7 flex flex-wrap gap-3">
+    <a class="btn btn-book" href={directUrl(target)} target="_blank" rel="noopener">Открыть расписание</a>
+    <a class="btn btn-line" href={clinic.phoneHref}>{clinic.phone}</a>
+  </div>
+</div>
+{:else}
 <div class="relative overflow-hidden rounded-lg bg-white ring-1 ring-line">
   <div bind:this={host} class={status === 'error' ? 'hidden' : 'min-h-[700px]'}></div>
 
@@ -68,4 +82,5 @@
     Не видите расписание?
     <a class="link" href={directUrl(target)} target="_blank" rel="noopener">Откройте его в новой вкладке</a>
   </p>
+{/if}
 {/if}
