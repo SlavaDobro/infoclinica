@@ -1,0 +1,79 @@
+---
+import '../styles/global.css';
+import { clinic, infoclinica } from '../config';
+import { url } from '../lib/url';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+
+const nav = [
+  { href: url('/uslugi/uzi/'), label: 'УЗИ' },
+  { href: url('/vrachi/uzist/'), label: 'Врач' },
+  { href: url('/online-zapis/'), label: 'Онлайн-запись' },
+];
+const path = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <link rel="preconnect" href={infoclinica.host} crossorigin="use-credentials" />
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-4">К содержанию</a>
+    <header class="sticky top-0 z-40 border-b border-line bg-white">
+      <div class="wrap flex min-h-16 flex-wrap items-center gap-x-8 gap-y-1 py-2">
+        <a href={url('/uslugi/uzi/')} class="flex items-center gap-3 font-display text-lg font-semibold">
+          <svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true">
+            <path d="M10.5 1h9L29 20.5C25 23.6 20.2 25 15 25S5 23.6 1 20.5Z" fill="#006496"></path>
+            <path d="M15 9v8M11 13h8" stroke="#F5C92E" stroke-width="2"></path>
+          </svg>
+          {clinic.name}
+        </a>
+        <nav class="order-3 flex w-full gap-x-6 sm:order-none sm:w-auto" aria-label="Разделы">
+          {
+            nav.map((item) => (
+              <a
+                href={item.href}
+                aria-current={path === item.href ? 'page' : undefined}
+                class="border-b-2 border-transparent py-1.5 text-mute hover:text-ink aria-[current]:border-lab aria-[current]:text-ink"
+              >
+                {item.label}
+              </a>
+            ))
+          }
+        </nav>
+        <div class="ml-auto flex items-center gap-6">
+          <a href={clinic.phoneHref} class="hidden tabular-nums lg:block">{clinic.phone}</a>
+          <a href={infoclinica.host} target="_blank" rel="noopener" class="link hidden text-sm sm:block">Личный кабинет</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="border-t border-line bg-white">
+      <div class="wrap flex flex-wrap justify-between gap-x-12 gap-y-4 py-10">
+        <p>
+          <a href={clinic.phoneHref} class="font-display text-xl tabular-nums">{clinic.phone}</a><br />
+          <span class="text-mute">{clinic.hours}</span>
+        </p>
+        <p class="max-w-[46ch] text-sm text-mute">
+          Тестовый стенд для проверки онлайн-записи Инфоклиники. Врач, цены и телефон условные. Имеются
+          противопоказания, нужна консультация специалиста.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

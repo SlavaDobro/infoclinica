@@ -1,0 +1,36 @@
+<script lang="ts">
+  import type { Target } from '../config';
+  import { directUrl, openWidget } from '../lib/infoclinica';
+
+  let {
+    target,
+    label = 'Записаться',
+    variant = 'book',
+  }: { target: Target; label?: string; variant?: 'book' | 'line' } = $props();
+
+  let status = $state<'idle' | 'loading' | 'error'>('idle');
+
+  function open() {
+    if (status === 'loading') return;
+    status = 'loading';
+    openWidget(target, null, {
+      onReady: () => (status = 'idle'),
+      onClose: () => {
+        if (status === 'loading') status = 'idle';
+      },
+      onError: () => (status = 'error'),
+    });
+  }
+</script>
+
+<span class="inline-flex flex-col items-start gap-2">
+  <button class="btn btn-{variant}" onclick={open} aria-busy={status === 'loading'}>
+    {status === 'loading' ? 'Открываем запись' : label}
+  </button>
+  {#if status === 'error'}
+    <span class="max-w-[36ch] text-sm" role="alert">
+      Запись не открылась.
+      <a class="link" href={directUrl(target)} target="_blank" rel="noopener">Открыть личный кабинет</a>
+    </span>
+  {/if}
+</span>

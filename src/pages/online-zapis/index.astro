@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import BookingTabs from '../../components/BookingTabs.svelte';
+import { clinic } from '../../config';
+---
+
+<Base title="Онлайн-запись к врачу" description="Запишитесь на приём в клинике или на онлайн-консультацию.">
+  <section class="wrap pt-10 pb-16 sm:pt-14 sm:pb-24">
+    <div class="mb-8 flex flex-wrap items-end justify-between gap-x-12 gap-y-4">
+      <h1>Онлайн-запись</h1>
+      <p class="text-mute">
+        Удобнее по телефону? <a href={clinic.phoneHref} class="link text-ink tabular-nums">{clinic.phone}</a>
+      </p>
+    </div>
+    <BookingTabs client:load />
+  </section>
+</Base>
