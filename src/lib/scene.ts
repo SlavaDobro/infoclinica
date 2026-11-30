@@ -9,32 +9,54 @@ import { url } from './url';
 
 const ACCENT = new THREE.Color('#2f66dc');
 const SKY = new THREE.Color('#8fb6ff');
+const BONE = new THREE.Color('#e9f1ff');
 
 /** Цвет органа, когда он выбран */
 const TINT: Record<string, string> = {
-  liver: '#c4525c',
-  gallbladder: '#5fae6a',
-  stomach: '#e79a86',
-  spleen: '#9a5688',
-  kidneys: '#d0644f',
-  bladder: '#e9b95a',
-  uterus: '#e07d98',
-  heart: '#d8404e',
-  thyroid: '#e0714f',
-  trachea: '#8ab8d8',
-  carotids: '#e0404a',
-  breasts: '#e58aa0',
+  liver: '#a83a40',
+  gallbladder: '#4f9a58',
+  stomach: '#dd8a78',
+  pancreas: '#e2b078',
+  spleen: '#84466f',
+  kidneys: '#b4473c',
+  bladder: '#e6b54e',
+  uterus: '#d56a86',
+  heart: '#b92f3a',
+  thyroid: '#c9573f',
+  trachea: '#a9cbe0',
+  carotids: '#d0303a',
+  aorta: '#d0303a',
+  jugular: '#4470c4',
+  venacava: '#4470c4',
+  breasts: '#eeb4bc',
+  ducts: '#c9566c',
 };
+
+/** Сосуды уходят за край снимаемой области и растворяются, а не обрываются */
+const VESSELS = new Set(['carotids', 'jugular', 'aorta', 'venacava']);
+
+/** Где часть растворяется по высоте, когда выбрана: снизу от и до, сверху от и до */
+type Fade = [number, number, number, number];
+const FADE: Record<string, Fade> = {
+  trachea: [-0.5, 0.15, 6.1, 6.38],
+  aorta: [-0.5, 0.15, 2.3, 2.75],
+  venacava: [-0.5, 0.15, 2.3, 2.75],
+  carotids: [4.3, 4.8, 6.45, 6.9],
+  jugular: [4.3, 4.8, 6.45, 6.9],
+};
+const WHOLE: Fade = [-0.5, 0.15, 6.45, 6.9];
+/** У сердца видны только дуга аорты и полая вена */
+const HEART_FADE: Fade = [3.4, 3.6, 4.55, 4.86];
 
 /** Какие органы светятся, куда смотрит камера: точка, расстояние, поворот */
 const VIEW: Record<string, { organs: string[]; target: [number, number, number]; distance: number; yaw: number; from: [number, number, number] }> = {
-  abdomen: { organs: ['liver', 'gallbladder', 'stomach', 'spleen'], target: [0, 2.7, 0.2], distance: 13, yaw: 0.28, from: [-0.45, 2.6, 0.85] },
-  thyroid: { organs: ['thyroid', 'trachea'], target: [0, 5.6, 0.2], distance: 9.5, yaw: 0.24, from: [0, 5.95, 0.6] },
-  kidneys: { organs: ['kidneys', 'bladder'], target: [0, 1.8, 0], distance: 13, yaw: -0.5, from: [-0.56, 2.05, -0.1] },
-  heart: { organs: ['heart'], target: [0.1, 3.9, 0.2], distance: 11, yaw: 0.32, from: [0.22, 3.8, 0.6] },
-  neck: { organs: ['carotids'], target: [0.1, 5.7, 0.1], distance: 10, yaw: 0.5, from: [0.36, 6.2, 0.35] },
-  pelvis: { organs: ['uterus', 'bladder'], target: [0, 1.0, 0.1], distance: 11.5, yaw: 0.3, from: [0, 0.85, 0.4] },
-  breast: { organs: ['breasts'], target: [0, 3.95, 0.4], distance: 11.5, yaw: 0.4, from: [0.84, 4.0, 1.35] },
+  abdomen: { organs: ['liver', 'gallbladder', 'stomach', 'pancreas', 'spleen'], target: [0, 2.7, 0.2], distance: 13, yaw: 0.22, from: [-0.45, 2.45, 0.95] },
+  thyroid: { organs: ['thyroid', 'trachea'], target: [0, 5.6, 0.2], distance: 9.5, yaw: 0.24, from: [0, 5.85, 0.62] },
+  kidneys: { organs: ['kidneys', 'bladder', 'aorta', 'venacava'], target: [0, 1.8, 0], distance: 13, yaw: -0.3, from: [-0.56, 1.94, 0.15] },
+  heart: { organs: ['heart', 'carotids', 'jugular'], target: [0.1, 3.9, 0.2], distance: 11, yaw: 0.28, from: [0.25, 3.75, 0.9] },
+  neck: { organs: ['carotids', 'jugular'], target: [0.1, 5.7, 0.1], distance: 10, yaw: 0.45, from: [0.28, 6.2, 0.3] },
+  pelvis: { organs: ['uterus', 'bladder'], target: [0, 1.0, 0.1], distance: 11.5, yaw: 0.3, from: [0, 0.9, 0.5] },
+  breast: { organs: ['breasts', 'ducts'], target: [0, 3.95, 0.4], distance: 11.5, yaw: 0.35, from: [0.84, 4.0, 1.3] },
 };
 
 interface Part {
@@ -71,7 +93,8 @@ async function loadAnatomy(): Promise<Map<string, THREE.BufferGeometry>> {
     }
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(position, 3));
-    geometry.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(raw, base + part.nor, part.verts * 3), 3, true));
+    // x, y, z нормали и затенение в четвёртом байте
+    geometry.setAttribute('aNorm', new THREE.BufferAttribute(new Int8Array(raw, base + part.nor, part.verts * 4), 4, true));
     geometry.setIndex(new THREE.BufferAttribute(new Uint16Array(raw, base + part.idx, part.indices), 1));
     geometry.computeBoundingSphere();
     out.set(part.name, geometry);
@@ -80,11 +103,13 @@ async function loadAnatomy(): Promise<Map<string, THREE.BufferGeometry>> {
 }
 
 const shellVertex = /* glsl */ `
-  varying vec3 vNormal; varying vec3 vView; varying vec3 vPos;
+  attribute vec4 aNorm;
+  varying vec3 vNormal; varying vec3 vView; varying vec3 vPos; varying float vShade;
   void main() {
     vPos = position;
+    vShade = aNorm.w;
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
-    vNormal = normalize(normalMatrix * normal);
+    vNormal = normalize(normalMatrix * aNorm.xyz);
     vView = normalize(-mv.xyz);
     gl_Position = projectionMatrix * mv;
   }`;
@@ -101,19 +126,33 @@ const bodyFragment = /* glsl */ `
   }`;
 
 const organFragment = /* glsl */ `
-  uniform vec3 uTint; uniform vec3 uIdle; uniform float uOn;
-  varying vec3 vNormal; varying vec3 vView; varying vec3 vPos;
+  uniform vec3 uTint; uniform vec3 uIdle; uniform float uOn; uniform float uVessel; uniform vec4 uFade; uniform float uSolid;
+  varying vec3 vNormal; varying vec3 vView; varying vec3 vPos; varying float vShade;
   void main() {
     vec3 n = normalize(vNormal);
-    if (!gl_FrontFacing) n = -n;
     vec3 v = normalize(vView);
+    vec3 key = normalize(vec3(-0.5, 0.72, 0.62));
+    vec3 side = normalize(vec3(0.9, 0.1, 0.35));
     float facing = max(dot(n, v), 0.0);
-    float rim = pow(1.0 - facing, 2.4);
-    float key = max(dot(n, normalize(vec3(-0.45, 0.75, 0.6))), 0.0);
-    float spec = pow(max(dot(n, normalize(normalize(vec3(-0.45, 0.75, 0.6)) + v)), 0.0), 46.0);
-    vec3 lit = uTint * (0.5 + 0.62 * key) + vec3(1.0, 0.95, 0.94) * spec * 0.4 + mix(uTint, vec3(1.0), 0.6) * rim * 0.4;
-    vec3 idle = mix(uIdle, vec3(1.0), 0.3 * key);
-    gl_FragColor = vec4(mix(idle, lit, uOn), mix(0.1 + rim * 0.32, 0.97, uOn));
+    float rim = pow(1.0 - facing, 3.0);
+    float wrap = clamp((dot(n, key) + 0.35) / 1.35, 0.0, 1.0);
+    float fill = max(dot(n, side), 0.0);
+    float spec = pow(max(dot(n, normalize(key + v)), 0.0), 64.0);
+    float sheen = pow(max(dot(n, normalize(key + v)), 0.0), 12.0);
+    float shade = mix(0.42, 1.0, vShade);
+    // В тени ткань теплее и темнее, на свету светлее: похоже на живую, а не на пластик
+    vec3 deep = uTint * uTint * 0.9;
+    vec3 lit = mix(deep, uTint * 1.08, wrap) * shade;
+    lit += uTint * vec3(0.55, 0.7, 1.0) * fill * 0.28 * shade;
+    lit += vec3(1.0, 0.96, 0.95) * (spec * 0.38 + sheen * 0.1) * shade;
+    lit = mix(lit, vec3(0.72, 0.83, 1.0), rim * 0.38);
+    vec3 idle = mix(uIdle, vec3(1.0), 0.35 * wrap);
+    float whole = (1.0 - smoothstep(6.45, 6.9, vPos.y)) * smoothstep(-0.5, 0.15, vPos.y);
+    float lone = smoothstep(uFade.x, uFade.y, vPos.y) * (1.0 - smoothstep(uFade.z, uFade.w, vPos.y));
+    float ends = mix(whole, lone, uOn) * (1.0 - uVessel * smoothstep(0.85, 1.35, abs(vPos.x)));
+    float alpha = mix(0.07 + rim * 0.34, uSolid + (1.0 - uSolid) * rim, uOn) * ends;
+    if (alpha < 0.01) discard;
+    gl_FragColor = vec4(mix(idle, lit, uOn), alpha);
     #include <colorspace_fragment>
   }`;
 
@@ -302,7 +341,7 @@ export class UziScene {
             new THREE.ShaderMaterial({
               vertexShader: shellVertex,
               fragmentShader: bodyFragment,
-              uniforms: { uRim: { value: bone ? SKY : ACCENT }, uFill: { value: SKY }, uPower: { value: bone ? 1.3 : 2.1 }, uGain: { value: gain }, uBase: { value: bone ? 0.05 : 0.035 } },
+              uniforms: { uRim: { value: bone ? SKY : ACCENT }, uFill: { value: bone ? BONE : SKY }, uPower: { value: bone ? 1.1 : 2.1 }, uGain: { value: gain }, uBase: { value: bone ? 0.1 : 0.03 } },
               transparent: true,
               depthWrite: false,
               side,
@@ -311,7 +350,8 @@ export class UziScene {
           mesh.renderOrder = order;
           this.pivot.add(mesh);
         };
-        if (bone) make(THREE.FrontSide, 0.42, 2);
+        // Кости рисуются после выбранных органов: передние рёбра ложатся поверх, задние прячутся
+        if (bone) make(THREE.FrontSide, 0.4, 6);
         else {
           make(THREE.BackSide, 0.28, 1);
           make(THREE.FrontSide, 0.95, 10);
@@ -323,7 +363,7 @@ export class UziScene {
         new THREE.ShaderMaterial({
           vertexShader: shellVertex,
           fragmentShader: organFragment,
-          uniforms: { uTint: { value: new THREE.Color(TINT[name] ?? '#d8404e') }, uIdle: { value: SKY }, uOn: { value: 0 } },
+          uniforms: { uTint: { value: new THREE.Color(TINT[name] ?? '#d8404e') }, uIdle: { value: SKY }, uOn: { value: 0 }, uVessel: { value: VESSELS.has(name) ? 1 : 0 }, uFade: { value: new THREE.Vector4(...(FADE[name] ?? WHOLE)) }, uSolid: { value: name === 'breasts' ? 0.42 : 1 } },
           transparent: true,
         }),
       );
@@ -372,6 +412,9 @@ export class UziScene {
     this.next = null;
     this.sweep = this.still ? 1 : 0;
     this.aim(study);
+    for (const name of ['carotids', 'jugular']) {
+      this.organs.get(name)?.material.uniforms.uFade.value.set(...(study.id === 'heart' ? HEART_FADE : FADE[name]));
+    }
     const { angle, ratio } = study.fan;
     const u = this.fan.material.uniforms;
     u.uMap.value = texture;
@@ -460,8 +503,10 @@ export class UziScene {
     for (const [name, mesh] of this.organs) {
       const on = mesh.material.uniforms.uOn;
       on.value = this.still ? +lit.includes(name) : lerp(on.value, +lit.includes(name), 1 - Math.exp(-dt * 6));
-      mesh.material.depthWrite = on.value > 0.5;
-      mesh.renderOrder = on.value > 0.5 ? 6 : 4;
+      // Ткань железы прозрачная: под ней видны протоки
+      const glass = name === 'breasts';
+      mesh.material.depthWrite = on.value > 0.5 && !glass;
+      mesh.renderOrder = on.value > 0.5 ? (glass ? 5 : 2) : 4;
     }
 
     const wide = this.camera.aspect > 1.15;
