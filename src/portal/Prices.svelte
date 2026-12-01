@@ -20,10 +20,10 @@
   <label class="field"><span>Поиск услуги</span><input bind:value={text} placeholder="Название услуги" /></label>
 </div>
 
-<div class="mt-8 grid gap-10" aria-live="polite">
+<div class="mt-8 grid grid-cols-[minmax(0,1fr)] gap-10" aria-live="polite">
   {#each groups as group (group.id)}
     <section>
-      <h2 class="text-2xl">{group.name}</h2>
+      <h2 class="text-[clamp(1.3rem,1rem+1.5vw,1.5rem)]">{group.name}</h2>
       <ul class="mt-3 divide-y divide-line border-y border-line">
         {#each group.services as service (service.name)}
           <li class="flex flex-wrap items-center gap-x-6 gap-y-2 py-4">

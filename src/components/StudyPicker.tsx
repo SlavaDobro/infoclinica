@@ -16,7 +16,7 @@ export default function StudyPicker({ children }: { children?: ReactNode }) {
   return (
     <>
       <section className="wrap pt-2 pb-16 sm:pb-20">
-        <Explorer id={id} onPick={setId} heading={<h1>УЗИ с&nbsp;записью онлайн</h1>}>
+        <Explorer id={id} onPick={setId} heading={<h1 className="lg:text-[2.6rem]">УЗИ с&nbsp;записью онлайн</h1>}>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <p className="tabular-nums">
               <span className="text-3xl font-semibold tracking-tight">{rubles(study.price)}</span>

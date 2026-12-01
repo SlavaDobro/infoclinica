@@ -18,7 +18,7 @@
     <button role="tab" aria-selected={online} onclick={() => (online = true)}>Онлайн консультация</button>
   </div>
 </div>
-<ul class="mt-5 grid gap-3 sm:grid-cols-3 sm:gap-4">
+<ul class="mt-5 grid gap-3 md:grid-cols-3 md:gap-4">
   {#each ways as way (way.title)}
     <li>
       <a href={way.href} class="tile h-full max-sm:rounded-3xl max-sm:py-5">

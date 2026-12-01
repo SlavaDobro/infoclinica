@@ -51,8 +51,8 @@ const questions = [
       <ul class="tile mt-5 divide-y divide-line py-2 tabular-nums sm:py-3">
         {
           studies.map((study) => (
-            <li class="flex items-center gap-4 py-3">
-              <img src={study.thumb} alt="" width="560" height="470" loading="lazy" class="w-16" />
+            <li class="flex items-center gap-3 py-3 min-[24rem]:gap-4">
+              <img src={study.thumb} alt="" width="560" height="470" loading="lazy" class="w-11 min-[24rem]:w-16" />
               <span class="flex-1">{study.name}</span>
               <span class="font-semibold whitespace-nowrap">{rubles(study.price)}</span>
             </li>

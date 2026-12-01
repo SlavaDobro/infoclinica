@@ -12,7 +12,7 @@
 <ul class="mt-4 grid gap-4 lg:grid-cols-2" aria-live="polite">
   {#each found as item (item.key)}
     <li>
-      <a href={url(`/clinics/${item.key}/`)} class="tile flex h-full gap-5">
+      <a href={url(`/clinics/${item.key}/`)} class="tile flex h-full flex-col gap-4 min-[26rem]:flex-row min-[26rem]:gap-5">
         <img src={media(item.media)} alt="" class="size-24 shrink-0 rounded-3xl object-cover sm:size-28" />
         <span class="min-w-0 flex-1">
           <span class="flex items-start justify-between gap-4 text-xl leading-tight font-semibold">{item.name}<span class="tile-arrow"><Icon name="arrow" size={26} /></span></span>

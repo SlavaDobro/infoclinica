@@ -192,7 +192,7 @@
     <ul class="mt-6 grid gap-4 lg:grid-cols-2">
       {#each filials.filter((item) => findDoctors({ filial: item.key, online }).length) as item (item.key)}
         <li>
-          <button class="tile flex h-full w-full gap-5 text-left" onclick={() => pickFilial(item.key)}>
+          <button class="tile flex h-full w-full flex-col gap-4 text-left min-[26rem]:flex-row min-[26rem]:gap-5" onclick={() => pickFilial(item.key)}>
             <img src={media(item.media)} alt="" class="size-24 shrink-0 rounded-3xl object-cover" />
             <span class="min-w-0 flex-1">
               <span class="flex items-start justify-between gap-4 text-xl leading-tight font-semibold">{item.name}<span class="tile-arrow"><Icon name="arrow" size={26} /></span></span>

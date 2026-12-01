@@ -83,7 +83,7 @@
         <label class="field mt-5 max-w-xs"><span>День</span><input type="date" bind:value={day} /></label>
         <ul class="mt-4 grid gap-2">
           {#each list as item (item.time)}
-            <li class="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-2xl px-5 py-3 {item.busy ? 'bg-card' : 'bg-[#ebf8f1]'}"><span class="w-28 font-semibold tabular-nums">{item.time.replace('-', ' – ')}</span><span class="min-w-0 flex-1">{item.busy ? item.name : 'Свободно'}</span>{#if item.own}<span class="tag tag-good">Запись с портала</span>{/if}{#if item.busy}<button class="btn btn-white min-h-10 px-4 py-1.5 text-sm" onclick={() => { visit = { time: item.time, name: item.name, note: '' }; visitOpen = true; }}>Открыть приём</button>{/if}</li>
+            <li class="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-2xl px-5 py-3 {item.busy ? 'bg-card' : 'bg-[#ebf8f1]'}"><span class="w-28 font-semibold tabular-nums">{item.time.replace('-', ' – ')}</span><span class="min-w-0 flex-1 basis-36">{item.busy ? item.name : 'Свободно'}</span>{#if item.own}<span class="tag tag-good">Запись с портала</span>{/if}{#if item.busy}<button class="btn btn-white min-h-10 px-4 py-1.5 text-sm" onclick={() => { visit = { time: item.time, name: item.name, note: '' }; visitOpen = true; }}>Открыть приём</button>{/if}</li>
           {:else}<li class="row-card text-mute">В этот день приёма нет.</li>{/each}
         </ul>
       {:else if tab === 'patient'}

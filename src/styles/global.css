@@ -25,7 +25,8 @@
   }
   body {
     @apply bg-white font-sans text-[1.0625rem] leading-relaxed text-ink antialiased;
-    overflow-wrap: anywhere;
+    /* Рвём слово, только если оно длиннее строки. anywhere сжимает колонки до одной буквы */
+    overflow-wrap: break-word;
   }
   h1,
   h2,
@@ -83,7 +84,7 @@
 
   /* Карточка раздела из демо: серый фон, крупное скругление, стрелка справа */
   .tile {
-    @apply block rounded-4xl bg-card p-6 transition-colors sm:p-7;
+    @apply block rounded-4xl bg-card p-5 transition-colors min-[24rem]:p-6 sm:p-7;
   }
   a.tile,
   button.tile {
@@ -101,7 +102,7 @@
     @apply inline-flex max-w-full rounded-full bg-card p-1;
   }
   .switch > button {
-    @apply min-h-12 rounded-full px-3.5 text-[0.95rem] font-semibold whitespace-nowrap sm:px-7 sm:text-base;
+    @apply min-h-12 rounded-full px-2.5 text-[0.8rem] font-semibold whitespace-nowrap min-[23rem]:px-3.5 min-[23rem]:text-[0.95rem] sm:px-7 sm:text-base;
   }
   .switch > button[aria-selected='true'] {
     @apply bg-ink text-white;

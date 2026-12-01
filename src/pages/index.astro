@@ -36,13 +36,13 @@ import liver from '../assets/fans/kidneys.webp';
         <h2>Отделения</h2>
         <a class="link" href={url('/specialists/')}>Все специалисты</a>
       </div>
-      <ul class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <ul class="mt-5 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
         {
           departments.map((item) => (
             <li>
-              <a href={url(`/specialists/?department=${item.id}`)} class="flex h-full items-center gap-4 rounded-3xl bg-card p-4 hover:bg-soft">
-                {item.media && <img src={media(item.media)} alt="" loading="lazy" class="size-14 shrink-0 rounded-2xl bg-white object-cover" />}
-                <span class="min-w-0"><span class="block leading-tight font-semibold">{item.name}</span><span class="text-sm text-mute">{item.doctors} {plural(item.doctors, 'врач', 'врача', 'врачей')}</span></span>
+              <a href={url(`/specialists/?department=${item.id}`)} class="flex h-full items-center gap-3 rounded-3xl bg-card p-3.5 hover:bg-soft sm:gap-4 sm:p-4">
+                {item.media && <img src={media(item.media)} alt="" loading="lazy" class="size-11 shrink-0 rounded-2xl bg-white object-cover sm:size-14" />}
+                <span class="min-w-0"><span class="block text-base leading-tight font-semibold">{item.name}</span><span class="text-sm text-mute">{item.doctors} {plural(item.doctors, 'врач', 'врача', 'врачей')}</span></span>
               </a>
             </li>
           ))

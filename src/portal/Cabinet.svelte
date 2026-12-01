@@ -248,7 +248,7 @@
           {:else}{@render empty('Вы не состоите на диспансерном учёте.')}{/each}
         {:else if section === 'bonuses'}
           <div class="on-blue bubbles rounded-4xl bg-accent p-7 text-white"><p class="text-lg">Доступно бонусов</p><p class="text-6xl font-semibold tracking-tight tabular-nums">{balance}</p><p class="mt-2">Бонусами можно оплатить до 30% счёта.</p></div>
-          {#each data.bonuses as item (item.id)}<div class="row-card flex items-center justify-between gap-4 py-4"><div><p class="font-semibold">{item.title}</p><p class="text-sm text-mute">{longDate(item.day)}</p></div><span class="text-xl font-semibold tabular-nums {item.amount > 0 ? 'text-[#14683f]' : ''}">{item.amount > 0 ? '+' : ''}{item.amount}</span></div>{:else}{@render empty('Бонусы появятся после первой оплаты.')}{/each}
+          {#each data.bonuses as item (item.id)}<div class="row-card flex items-center justify-between gap-4 py-4"><div><p class="font-semibold">{item.title}</p><p class="text-sm text-mute">{longDate(item.day)}</p></div><span class="shrink-0 text-xl font-semibold whitespace-nowrap tabular-nums {item.amount > 0 ? 'text-[#14683f]' : ''}">{item.amount > 0 ? '+' : ''}{item.amount}</span></div>{:else}{@render empty('Бонусы появятся после первой оплаты.')}{/each}
         {:else if section === 'referrals'}
           {#each data.referrals as item (item.id)}
             <article class="row-card flex flex-wrap items-center justify-between gap-4"><div><p class="text-sm text-mute">от {longDate(item.day)}, действует до {dotted(item.until)}</p><p class="text-xl font-semibold">{item.title}</p><p class="text-mute">{item.from}</p></div>{#if item.done}<span class="tag tag-off">Использовано</span>{:else}<a class="btn btn-book" href={url(`/booking/?department=${item.department}`)}>Записаться в отделение «{departmentOf(item.department)?.name}»</a>{/if}</article>
@@ -283,7 +283,7 @@
             <label class="field"><span>Значение</span><input bind:value={measure.value} placeholder={measure.kind === 'Давление' ? '120/80' : ''} aria-invalid={!!measure.error} />{#if measure.error}<small>{measure.error}</small>{/if}</label>
             <button class="btn btn-book sm:mt-6.5">Добавить</button>
           </form>
-          {#each data.measures as item (item.id)}<div class="row-card flex items-center justify-between gap-4 py-4"><span><span class="font-semibold">{item.kind}</span> <span class="text-mute">{longDate(item.day)}</span></span><span class="text-xl font-semibold tabular-nums">{item.value}</span></div>{:else}{@render empty('Добавьте первое измерение.')}{/each}
+          {#each data.measures as item (item.id)}<div class="row-card flex items-center justify-between gap-4 py-4"><span><span class="font-semibold">{item.kind}</span> <span class="text-mute">{longDate(item.day)}</span></span><span class="shrink-0 text-xl font-semibold whitespace-nowrap tabular-nums">{item.value}</span></div>{:else}{@render empty('Добавьте первое измерение.')}{/each}
         {:else if section === 'favorites'}
           <div class="grid gap-4 xl:grid-cols-2">{#each data.favorites as dcode (dcode)}{@const doctor = doctorOf(dcode)}{#if doctor}<DoctorCard {doctor} places={doctor.places} />{/if}{/each}</div>
           {#if !data.favorites.length}{@render empty('Отметьте врачей сердечком, и они появятся здесь.')}{/if}

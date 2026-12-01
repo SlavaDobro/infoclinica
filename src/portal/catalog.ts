@@ -74,15 +74,32 @@ export interface Offer {
   media: string | null;
 }
 
-export const filials = filialsJson as Filial[];
+/** Опечатки демо-базы и знаки, из-за которых строка не переносится */
+const tidy = (text: string) =>
+  text
+    .replace('Телемедец', 'Телемедиц')
+    .replace('Биохимеческ', 'Биохимическ')
+    .replace('тепапевра', 'терапевта')
+    .replace('подрезделения', 'подразделения')
+    .replace(/\s*\\\s*/g, ' / ')
+    .replace(/(\S)\+(\S)/g, '$1 + $2')
+    .replace(/ {2,}/g, ' ');
+
+export const filials = (filialsJson as Filial[]).map((item) => ({ ...item, address: tidy(item.address) }));
 export const departments = departmentsJson as Department[];
 /** В демо-базе к врачу бывает привязана случайная услуга. Оставляем только приёмы и консультации */
 const visit = /при[её]м|консультац|осмотр/i;
 export const doctors = (doctorsJson as Doctor[]).map((doctor) => ({
   ...doctor,
-  places: doctor.places.map((place) => (visit.test(place.service) ? place : { ...place, service: '', price: null })),
+  places: doctor.places.map((place) => (visit.test(place.service) ? { ...place, service: tidy(place.service) } : { ...place, service: '', price: null })),
 }));
-export const prices = pricesJson as PriceGroup[];
+/** Строку для проверки вёрстки («АаБбВв…») не показываем */
+export const prices = (pricesJson as PriceGroup[])
+  .map((group) => ({
+    ...group,
+    services: group.services.map((service) => ({ ...service, name: tidy(service.name) })).filter((service) => !/[^\s/-]{32,}/.test(service.name)),
+  }))
+  .filter((group) => group.services.length);
 export const offers = offersJson as Offer[];
 export const faq = faqJson as { title: string; items: { q: string; a: string }[] }[];
 
