@@ -1,0 +1,36 @@
+---
+/** Простая страница под ссылку: заголовок и открытый виджет. Без меню портала и фирменных знаков МИС */
+import '../styles/global.css';
+import { clientName, infoclinica, type Target } from '../config';
+import WidgetPage from '../portal/WidgetPage.svelte';
+
+interface Props {
+  title: string;
+  target: Target;
+}
+const { title, target } = Astro.props;
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>{clientName ? `${title}. ${clientName}` : title}</title>
+    <meta name="description" content="Выберите удобное время и запишитесь на приём." />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content="Выберите удобное время и запишитесь на приём." />
+    <link rel="icon" href="data:," />
+    {infoclinica.mode === 'embed' && <link rel="preconnect" href={infoclinica.host} crossorigin="use-credentials" />}
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <main class="wrap flex-1 py-8 sm:py-12">
+      {clientName && <p class="mb-2 font-semibold text-mute">{clientName}</p>}
+      <h1>{title}</h1>
+      <div class="mt-6 sm:mt-8"><WidgetPage client:only="svelte" target={target} /></div>
+    </main>
+    {infoclinica.mode === 'link' && <p class="wrap pb-6 text-sm text-mute">Демонстрационная страница</p>}
+  </body>
+</html>

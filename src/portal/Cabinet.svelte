@@ -5,6 +5,7 @@
   import Dialog from './ui/Dialog.svelte';
   import Icon from './ui/Icon.svelte';
   import { dotted, emailOk, longDate, phoneMask, phoneOk, rub, today, weekday } from './format';
+  import DeviceCheck from '../components/DeviceCheck.svelte';
   import DoctorCard from './DoctorCard.svelte';
   import { sections } from './sections';
   import type { Appointment, Data } from './seed';
@@ -314,10 +315,10 @@
     <button class="btn btn-book mt-6" disabled={!rate} onclick={() => { const id = rating?.id; portal.change((d) => { const x = d.appointments.find((y) => y.id === id); if (x) x.rate = rate; }); rateOpen = false; }}>Отправить оценку</button>
   </Dialog>
 
-  <Dialog bind:open={conf} title="Онлайн приём">
+  <Dialog bind:open={conf} title="Онлайн приём" size="wide">
     {#if confFor}<p>{confFor.doctor}, {longDate(confFor.day)}, {confFor.time.slice(0, 5)}</p>{/if}
-    <p class="note mt-4">В тестовом режиме видеосвязь не подключена. Проверить камеру и микрофон можно на странице онлайн-записи.</p>
-    <a class="btn btn-book mt-5" href={url('/online-zapis/#online')}>Проверить камеру</a>
+    <p class="note mt-4">В тестовом режиме видеосвязь не подключена.</p>
+    <div class="mt-5"><DeviceCheck /></div>
   </Dialog>
 
   <Dialog bind:open={call.open} title="Вызов врача на дом">

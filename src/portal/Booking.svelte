@@ -9,8 +9,8 @@
   import Avatar from './ui/Avatar.svelte';
   import Icon from './ui/Icon.svelte';
 
-  /** page: мастер на своей странице, иначе в окне записи */
-  let { query = location.search, page = true }: { query?: string; page?: boolean } = $props();
+  /** page: мастер на своей странице, иначе в окне записи. solo: отдельная страница под ссылку, без входа и переходов в портал */
+  let { query = location.search, page = true, solo = false }: { query?: string; page?: boolean; solo?: boolean } = $props();
 
   let top: HTMLElement;
   const params = new URLSearchParams(untrack(() => query));
@@ -106,7 +106,7 @@
   function confirm(event: SubmitEvent) {
     event.preventDefault();
     errors = {};
-    const guest = portal.role !== 'patient';
+    const guest = solo || portal.role !== 'patient';
     if (guest) {
       if (!who.last.trim()) errors.last = 'Введите фамилию';
       if (!who.first.trim()) errors.first = 'Введите имя';
@@ -142,7 +142,7 @@
     const stamp = (clock: string) => `${item.day.replaceAll('-', '')}T${clock.replace(':', '')}00`;
     const [from, to] = item.time.split('-');
     const where = item.online ? 'Онлайн' : `${filialOf(item.filial)?.name}, ${filialOf(item.filial)?.address}`;
-    const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Infoclinica demo//RU', 'BEGIN:VEVENT', `UID:${item.id}@infoclinica-demo`, `DTSTART:${stamp(from)}`, `DTEND:${stamp(to)}`, `SUMMARY:${item.doctor}, ${item.department}`, `LOCATION:${where.replaceAll(',', '\\,')}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Booking demo//RU', 'BEGIN:VEVENT', `UID:${item.id}@booking-demo`, `DTSTART:${stamp(from)}`, `DTEND:${stamp(to)}`, `SUMMARY:${item.doctor}, ${item.department}`, `LOCATION:${where.replaceAll(',', '\\,')}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([body], { type: 'text/calendar' }));
     link.download = 'priem.ics';
@@ -165,7 +165,7 @@
       {#if done.price}<div><dt class="text-sm text-mute">Стоимость</dt><dd class="text-xl font-semibold">{rub(done.price)}</dd></div>{/if}
     </dl>
     <div class="mt-6 flex flex-wrap gap-3 print:hidden">
-      {#if portal.role === 'patient'}<a class="btn btn-book" href={url('/cabinet/records/')}>Мои записи</a>{:else}<button class="btn btn-book" onclick={() => portal.openLogin('/cabinet/records/')}>Войти и смотреть записи</button>{/if}
+      {#if solo}{:else if portal.role === 'patient'}<a class="btn btn-book" href={url('/cabinet/records/')}>Мои записи</a>{:else}<button class="btn btn-book" onclick={() => portal.openLogin('/cabinet/records/')}>Войти и смотреть записи</button>{/if}
       <button class="btn btn-white" onclick={() => done && calendar(done)}>Добавить в календарь</button>
       <button class="btn btn-white" onclick={() => print()}>Распечатать талон</button>
     </div>
@@ -216,7 +216,7 @@
     {#if department && departmentOf(department)?.note}<p class="note mt-4">{departmentOf(department)?.note.split('\n')[0]}</p>{/if}
     <p class="my-5 flex items-center gap-2 text-mute"><span class="text-accent"><Icon name="info" size={20} /></span>{found.length ? 'По вашим критериям найдены врачи' : 'По этим условиям врачей нет. Измените специализацию или клинику.'}</p>
     <div class="grid items-stretch gap-4 md:grid-cols-2 xl:grid-cols-3">
-      {#each found as item (item.doctor.dcode)}<DoctorCard doctor={item.doctor} places={item.places} {online} onPick={(picked) => pickPlace(item.doctor.dcode, picked)} />{/each}
+      {#each found as item (item.doctor.dcode)}<DoctorCard doctor={item.doctor} places={item.places} {online} {solo} onPick={(picked) => pickPlace(item.doctor.dcode, picked)} />{/each}
     </div>
   {:else if step === 3 && doctor && place}
     <div class="mt-6 grid gap-6 lg:grid-cols-[19rem_minmax(0,1fr)]">
@@ -270,13 +270,13 @@
   {:else if step === 4 && doctor && place}
     <form class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]" onsubmit={confirm} novalidate>
       <div class="grid content-start gap-5">
-        {#if portal.role === 'patient'}
+        {#if !solo && portal.role === 'patient'}
           <label class="field">
             <span>Кого записываем</span>
             <select value={portal.patient.id} onchange={(event) => portal.choose(event.currentTarget.value)}>{#each portal.data.patients as item (item.id)}<option value={item.id}>{fullName(item)}, {item.relation.toLowerCase()}</option>{/each}</select>
           </label>
         {:else}
-          <p class="rounded-2xl bg-card px-4 py-3">Есть кабинет? <button type="button" class="link" onclick={() => portal.openLogin('stay')}>Войдите</button>, и данные подставятся сами.</p>
+          {#if !solo}<p class="rounded-2xl bg-card px-4 py-3">Есть кабинет? <button type="button" class="link" onclick={() => portal.openLogin('stay')}>Войдите</button>, и данные подставятся сами.</p>{/if}
           <div class="grid gap-4 sm:grid-cols-2">
             <label class="field"><span>Фамилия</span><input bind:value={who.last} aria-invalid={!!errors.last} autocomplete="family-name" />{#if errors.last}<small>{errors.last}</small>{/if}</label>
             <label class="field"><span>Имя</span><input bind:value={who.first} aria-invalid={!!errors.first} autocomplete="given-name" />{#if errors.first}<small>{errors.first}</small>{/if}</label>
@@ -287,12 +287,12 @@
         <label class="field"><span>Комментарий для врача, если нужен</span><textarea bind:value={comment} rows="3"></textarea></label>
         {#if place.note}<p class="note">{place.note}</p>{/if}
         <div>
-          <label class="check"><input type="checkbox" bind:checked={agree} /> <span>Согласен на обработку персональных данных и с <a class="link" href={url('/privacy/')}>публичной офертой</a></span></label>
+          <label class="check"><input type="checkbox" bind:checked={agree} /> <span>Согласен на обработку персональных данных и с {#if solo}публичной офертой{:else}<a class="link" href={url('/privacy/')}>публичной офертой</a>{/if}</span></label>
           {#if errors.agree}<p class="mt-2 text-sm text-[#c23a3a]">{errors.agree}</p>{/if}
         </div>
         <div class="flex flex-wrap gap-3">
           <button type="button" class="btn btn-line" onclick={() => go(3)}>Назад</button>
-          <button class="btn btn-book">{portal.role !== 'patient' && !sent ? 'Получить код' : 'Записаться'}</button>
+          <button class="btn btn-book">{(solo || portal.role !== 'patient') && !sent ? 'Получить код' : 'Записаться'}</button>
         </div>
       </div>
       <aside class="tile self-start">

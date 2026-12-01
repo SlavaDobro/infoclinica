@@ -6,7 +6,7 @@
   import Avatar from './ui/Avatar.svelte';
   import Icon from './ui/Icon.svelte';
 
-  let { doctor, places, online = false, onPick }: { doctor: Doctor; places: Place[]; online?: boolean; onPick?: (place: Place) => void } = $props();
+  let { doctor, places, online = false, solo = false, onPick }: { doctor: Doctor; places: Place[]; online?: boolean; solo?: boolean; onPick?: (place: Place) => void } = $props();
 
   const liked = $derived(portal.data.favorites.includes(doctor.dcode));
   const open = $derived(places.filter((place) => !isClosed(place)));
@@ -17,15 +17,15 @@
   <div class="relative grid gap-3">
     <Avatar name={doctor.name} image={doctor.media} class="size-20" />
     <div class="min-w-0">
-      <h3 class="leading-tight"><a href={url(`/specialists/${doctor.dcode}/`)} class="hover:text-link">{doctor.name}</a></h3>
+      <h3 class="leading-tight">{#if solo}{doctor.name}{:else}<a href={url(`/specialists/${doctor.dcode}/`)} class="hover:text-link">{doctor.name}</a>{/if}</h3>
       <p class="mt-1 text-mute">{[...new Set(places.map((place) => place.departmentName))].join(', ')}</p>
       <p class="mt-1 flex flex-wrap items-center gap-x-3 text-sm">
         {#if doctor.rating}<span class="inline-flex items-center gap-1 font-semibold text-[#9a5b00]"><Icon name="star" size={16} />{doctor.rating} из 10</span><span class="text-mute">{doctor.marks} {plural(doctor.marks, 'оценка', 'оценки', 'оценок')}</span>{:else}<span class="text-mute">Оценок пока нет</span>{/if}
       </p>
     </div>
-    <button class="icon-btn absolute top-0 right-0 {liked ? 'text-[#e14d4d]' : 'text-mute'}" aria-pressed={liked} aria-label={liked ? 'Убрать из моих врачей' : 'Добавить в мои врачи'} onclick={() => portal.toggleFavorite(doctor.dcode)}>
+    {#if !solo}<button class="icon-btn absolute top-0 right-0 {liked ? 'text-[#e14d4d]' : 'text-mute'}" aria-pressed={liked} aria-label={liked ? 'Убрать из моих врачей' : 'Добавить в мои врачи'} onclick={() => portal.toggleFavorite(doctor.dcode)}>
       <svg width="24" height="24" viewBox="0 0 24 24" fill={liked ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.800" aria-hidden="true"><path d="M12 20s-7-4.400-7-10a4 4 0 0 1 7-2.600A4 4 0 0 1 19 10c0 5.600-7 10-7 10z" /></svg>
-    </button>
+    </button>{/if}
   </div>
 
   {#if online || doctor.online || Number.isFinite(price)}

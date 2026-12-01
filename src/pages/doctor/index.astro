@@ -1,0 +1,10 @@
+---
+import { targets } from '../../config';
+import Widget from '../../layouts/Widget.astro';
+import { doctorOf } from '../../portal/catalog';
+
+// Имя из снимка базы. Если врача в нём нет, остаётся общий заголовок
+const doctor = doctorOf(Number(targets.doctor.doctors));
+---
+
+<Widget title={doctor?.name ?? 'Доктор'} target={targets.doctor} />

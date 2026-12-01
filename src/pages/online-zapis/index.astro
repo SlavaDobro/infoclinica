@@ -1,44 +1,6 @@
 ---
-import Base from '../../layouts/Base.astro';
-import BookingTabs from '../../components/BookingTabs.svelte';
-import { clinic } from '../../config';
-import { url } from '../../lib/url';
-
-// Те же три входа, что на главной демо-кабинета
-const ways = [
-  { title: 'В клинику', text: 'если планируете запись в определённую клинику', href: '#zapis' },
-  { title: 'К врачу', text: 'если планируете визит к конкретному специалисту', href: url('/booking/?way=doctor') },
-  { title: 'Выбор услуги', text: 'если нужна определённая медицинская услуга', href: url('/booking/?way=service') },
-];
+import { targets } from '../../config';
+import Widget from '../../layouts/Widget.astro';
 ---
 
-<Base title="Онлайн-запись к врачу" description="Запишитесь на приём в клинике или на онлайн-консультацию.">
-  <section class="wrap pt-4 pb-16 sm:pt-6 sm:pb-24">
-    <div class="flex flex-wrap items-end justify-between gap-x-12 gap-y-3">
-      <h1>Онлайн-запись</h1>
-      <p class="text-mute">
-        Запись по телефону <a href={clinic.phoneHref} class="font-semibold text-ink tabular-nums">{clinic.phone}</a>
-      </p>
-    </div>
-    <ul class="mt-6 grid gap-2 sm:mt-7 md:grid-cols-3 md:gap-4">
-      {
-        ways.map((way) => (
-          <li>
-            <a href={way.href} class="tile h-full max-sm:rounded-3xl max-sm:py-4">
-              <span class="flex items-center justify-between gap-4 text-xl font-semibold">
-                {way.title}
-                <svg class="tile-arrow" width="26" height="18" viewBox="0 0 26 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <path d="M1 9h23M16 1l8 8-8 8" />
-                </svg>
-              </span>
-              <span class="mt-2 block text-mute max-sm:hidden">{way.text}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-    <div id="zapis" class="mt-10">
-      <BookingTabs client:load />
-    </div>
-  </section>
-</Base>
+<Widget title="Онлайн-запись" target={targets.clinic} />

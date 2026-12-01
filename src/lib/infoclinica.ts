@@ -53,15 +53,18 @@ export function buildPath(target: Target): string {
   return query ? `schedule?${query}` : 'schedule';
 }
 
-/** Наша страница записи с тем же выбором. С кнопки она открывается окном (BookingWindow) */
-export function bookingUrl(target: Target) {
+/** Тот же выбор для нашей записи */
+export function bookingQuery(target: Target) {
   const params = new URLSearchParams();
   if (target.departments) params.set('department', target.departments);
   if (target.doctors) params.set('doctor', target.doctors);
   if (target.onlineMode) params.set('online', '1');
   const query = params.toString();
-  return url(`/booking/${query ? `?${query}` : ''}`);
+  return query ? `?${query}` : '';
 }
+
+/** Наша страница записи. С кнопки она открывается окном (BookingWindow) */
+export const bookingUrl = (target: Target) => url(`/booking/${bookingQuery(target)}`);
 
 let loading: Promise<void> | null = null;
 
@@ -158,7 +161,7 @@ export function openWidget(target: Target, host: HTMLElement | null, cb: Callbac
     // Настройки приняты. Дальше не отменяем: на слабой связи виджет грузится долго
     clearTimeout(timer);
     timer = setTimeout(markReady, REVEAL_AFTER);
-    frame.title = 'Онлайн-запись, Инфоклиника';
+    frame.title = 'Онлайн-запись';
     frame.addEventListener('load', markReady);
   };
 

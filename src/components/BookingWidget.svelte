@@ -3,7 +3,7 @@
   import { clinic, infoclinica, type Target } from '../config';
   import { bookingUrl, openWidget } from '../lib/infoclinica';
 
-  let { target, lazy = true }: { target: Target; lazy?: boolean } = $props();
+  let { target, lazy = true, phone = true }: { target: Target; lazy?: boolean; phone?: boolean } = $props();
 
   const linkOnly = infoclinica.mode === 'link';
 
@@ -69,11 +69,11 @@
     <div class="px-6 py-12 sm:px-10" role="alert">
       <p class="text-2xl font-semibold">Расписание не загрузилось</p>
       <p class="mt-3 max-w-[56ch] text-mute">
-        Проверьте интернет и отключите VPN: сервер записи доступен не из всех стран. Записаться можно и по телефону.
+        Проверьте интернет и отключите VPN: сервер записи доступен не из всех стран. {#if phone}Записаться можно и по телефону.{/if}
       </p>
       <div class="mt-7 flex flex-wrap gap-3">
         <button class="btn btn-book" onclick={start}>Загрузить ещё раз</button>
-        <a class="btn btn-white" href={clinic.phoneHref}>{clinic.phone}</a>
+        {#if phone}<a class="btn btn-white" href={clinic.phoneHref}>{clinic.phone}</a>{/if}
       </div>
     </div>
   {/if}

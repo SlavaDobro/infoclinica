@@ -25,8 +25,6 @@ export const infoclinica = {
 const uziDepartment: string = env.PUBLIC_IC_UZI_DEPARTMENT || '990000048';
 const doctorDepartment: string = env.PUBLIC_IC_DOCTOR_DEPARTMENT || uziDepartment;
 const doctorId: string = env.PUBLIC_IC_DOCTOR_ID || '10000017';
-const onlineDepartment: string = env.PUBLIC_IC_ONLINE_DEPARTMENT || '40001402';
-const onlineDoctor: string = env.PUBLIC_IC_ONLINE_DOCTOR || '10000002';
 
 /** Все id по умолчанию из демо-базы demo.infoclinica.ru */
 export const targets = {
@@ -36,9 +34,10 @@ export const targets = {
   uzi: { departments: uziDepartment, step: '2' } as Target,
   /** «Врач УЗИ» */
   doctor: { departments: doctorDepartment, doctors: doctorId, step: '3' } as Target,
-  /** Онлайн-консультация. Врач 20000016 из примера SDK в демо-базе больше не числится */
-  online: { departments: onlineDepartment, doctors: onlineDoctor, onlineMode: '1', step: '4' } as Target,
 };
+
+/** Название клиники на простых страницах /uzi/, /doctor/, /online-zapis/. Пусто: без названия */
+export const clientName: string = env.PUBLIC_CLINIC_NAME || '';
 
 export const clinic = {
   name: 'Инфоклиника',
