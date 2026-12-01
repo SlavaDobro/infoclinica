@@ -9,7 +9,11 @@
   import Avatar from './ui/Avatar.svelte';
   import Icon from './ui/Icon.svelte';
 
-  const params = new URLSearchParams(location.search);
+  /** page: мастер на своей странице, иначе в окне записи */
+  let { query = location.search, page = true }: { query?: string; page?: boolean } = $props();
+
+  let top: HTMLElement;
+  const params = new URLSearchParams(untrack(() => query));
   const way = params.get('way') ?? '';
 
   let online = $state(params.get('online') === '1');
@@ -71,7 +75,7 @@
 
   function go(next: Step) {
     step = next;
-    document.getElementById('wizard-top')?.scrollIntoView({ block: 'start' });
+    top.scrollIntoView({ block: 'start' });
   }
   function pickFilial(key: string) {
     filial = key;
@@ -128,7 +132,7 @@
       dcode, doctor: doctor.name, department: place.departmentName, filial: place.filial, day, time, online,
       service: service || place.service || place.departmentName, price: servicePrice, comment,
     });
-    document.getElementById('wizard-top')?.scrollIntoView({ block: 'start' });
+    top.scrollIntoView({ block: 'start' });
   }
 
   const servicePrice = $derived(services.find((item) => item.name === service)?.price ?? place?.price ?? null);
@@ -147,7 +151,7 @@
   }
 </script>
 
-<div id="wizard-top" class="scroll-mt-28"></div>
+<div bind:this={top} class="scroll-mt-28"></div>
 
 {#if done}
   {@const info = filialOf(done.filial)}
@@ -168,7 +172,7 @@
     </div>
   </section>
 {:else}
-  <h1 class="text-[clamp(1.7rem,1.4rem+1.4vw,2.4rem)]">Шаг {step}: {titles[step]}</h1>
+  <svelte:element this={page ? 'h1' : 'h3'} class={page ? 'text-[clamp(1.7rem,1.4rem+1.4vw,2.4rem)]' : 'text-2xl sm:text-3xl'}>Шаг {step}: {titles[step]}</svelte:element>
 
   <nav class="wizard mt-5" aria-label="Шаги записи">
     {#each [1, 2, 3, 4] as const as n (n)}

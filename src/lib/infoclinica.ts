@@ -1,4 +1,5 @@
 import { infoclinica, type Target } from '../config';
+import { url } from './url';
 
 /**
  * Обёртка над WrEmbedded (виджет Инфоклиники).
@@ -43,7 +44,7 @@ const REVEAL_AFTER = 5_000;
 
 export function buildPath(target: Target): string {
   const params = new URLSearchParams();
-  if (target.departments) {
+  if (target.departments && !target.filial) {
     params.set('filial', infoclinica.filial);
     if (infoclinica.cashid) params.set('cashid', infoclinica.cashid);
   }
@@ -54,6 +55,16 @@ export function buildPath(target: Target): string {
 
 /** Прямая ссылка на расписание: запасной путь, если виджет не открылся */
 export const directUrl = (target: Target) => `${infoclinica.host}/${buildPath(target)}`;
+
+/** Наша страница записи с тем же выбором. С кнопки она открывается окном (BookingWindow) */
+export function bookingUrl(target: Target) {
+  const params = new URLSearchParams();
+  if (target.departments) params.set('department', target.departments);
+  if (target.doctors) params.set('doctor', target.doctors);
+  if (target.onlineMode) params.set('online', '1');
+  const query = params.toString();
+  return url(`/booking/${query ? `?${query}` : ''}`);
+}
 
 let loading: Promise<void> | null = null;
 

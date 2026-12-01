@@ -322,6 +322,17 @@
   .dialog {
     @apply m-auto max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] overflow-auto rounded-4xl bg-white text-ink;
   }
+  .dialog-full {
+    @apply h-[90dvh] max-w-[1170px];
+  }
+  html:has(.dialog[open]) {
+    overflow: hidden;
+  }
+  @media (width < 40rem) {
+    .dialog-full {
+      @apply m-0 h-dvh max-h-none w-screen max-w-none rounded-none;
+    }
+  }
   .dialog::backdrop {
     background: rgb(33 33 35 / 0.45);
   }

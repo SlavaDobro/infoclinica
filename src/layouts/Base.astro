@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import AppBanner from '../components/AppBanner.astro';
 import { infoclinica } from '../config';
+import BookingWindow from '../portal/BookingWindow.svelte';
 import CookieBar from '../portal/CookieBar.svelte';
 import HeaderAuth from '../portal/HeaderAuth.svelte';
 import { studies } from '../data/studies';
@@ -44,7 +45,8 @@ const path = Astro.url.pathname;
         <a href={url('/')} class="shrink-0" aria-label="Инфоклиника, на главную">
           <img src={url('/logo.svg')} alt="Инфоклиника.ru" width="251" height="48" class="h-9 w-auto lg:h-11" />
         </a>
-        <nav class="scroll-x order-3 -mx-4 w-[calc(100%+2rem)] gap-x-5 px-4 font-semibold whitespace-nowrap lg:order-none lg:mx-0 lg:w-auto lg:gap-x-6 lg:px-0" style="scrollbar-width: none" aria-label="Разделы">
+        <nav class="scroll-x order-3 -mx-4 w-[calc(100%+2rem)] gap-x-5 px-4 font-semibold whitespace-nowrap xl:order-none xl:mx-0 xl:w-auto xl:gap-x-6 xl:px-0" style="scrollbar-width: none" aria-label="Разделы">
+          <a href={url('/booking/')} class="btn btn-line min-h-9 shrink-0 px-4 py-1 text-sm md:hidden">Записаться</a>
           {
             nav.map((item) => (
               <a href={item.href} aria-current={path.startsWith(item.href) ? 'page' : undefined} class="py-1.5 text-mute hover:text-ink aria-[current]:text-link">
@@ -54,7 +56,7 @@ const path = Astro.url.pathname;
           }
         </nav>
         <div class="ml-auto flex items-center gap-3">
-          <a href={url('/booking/')} class="btn btn-line hidden min-h-11 px-5 py-2 xl:inline-flex">Записаться</a>
+          <a href={url('/booking/')} class="btn btn-line hidden min-h-11 px-5 py-2 md:inline-flex">Записаться</a>
           <HeaderAuth client:only="svelte">
             <span slot="fallback" class="btn btn-book min-h-11 px-4 py-2 text-sm sm:px-6 sm:text-base">Войти</span>
           </HeaderAuth>
@@ -131,6 +133,7 @@ const path = Astro.url.pathname;
         <p class="mt-2">Модель тела на основе MakeHuman, CC0.</p>
       </details>
     </footer>
+    <BookingWindow client:load />
     <CookieBar client:only="svelte" />
   </body>
 </html>

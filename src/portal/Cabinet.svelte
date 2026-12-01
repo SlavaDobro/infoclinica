@@ -329,7 +329,7 @@
     </form>
   </Dialog>
 
-  <Dialog bind:open={protocolOpen} title={protocol?.title ?? ''} wide>
+  <Dialog bind:open={protocolOpen} title={protocol?.title ?? ''} size="wide">
     {#if protocol}<p class="text-mute">{longDate(protocol.day)}, {protocol.doctor}</p>{#each protocol.text as part (part.title)}<h3 class="mt-5">{part.title}</h3><p class="mt-1">{part.body}</p>{/each}
       <div class="mt-6 flex flex-wrap gap-3 print:hidden"><button class="btn btn-book" onclick={() => protocol && download(protocol.title, protocolText(protocol))}>Скачать</button><button class="btn btn-line" onclick={() => print()}>Распечатать</button></div>{/if}
   </Dialog>

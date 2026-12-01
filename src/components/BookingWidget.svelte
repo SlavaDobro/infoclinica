@@ -1,14 +1,14 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { clinic, infoclinica, type Target } from '../config';
-  import { directUrl, openWidget } from '../lib/infoclinica';
+  import { bookingUrl, directUrl, openWidget } from '../lib/infoclinica';
 
   let { target, lazy = true }: { target: Target; lazy?: boolean } = $props();
 
   const linkOnly = infoclinica.mode === 'link';
 
   let host: HTMLDivElement | undefined = $state();
-  let status = $state<'loading' | 'ready' | 'error'>('loading');
+  let status = $state<'loading' | 'ready' | 'error' | 'closed'>('loading');
   let close: (() => void) | undefined;
 
   function start() {
@@ -18,6 +18,8 @@
     close = openWidget(target, host, {
       onReady: () => (status = 'ready'),
       onError: () => (status = 'error'),
+      // Одновременно живёт один виджет: открыли запись окном, этот погас
+      onClose: () => (status = 'closed'),
     });
   }
 
@@ -45,10 +47,10 @@
 
 {#if linkOnly}
 <div class="rounded-4xl bg-card px-6 py-10 sm:px-10">
-  <p class="text-2xl font-semibold">Расписание в личном кабинете</p>
-  <p class="mt-3 max-w-[60ch] text-mute">Свободное время откроется в новой вкладке. Выберите день и час и подтвердите запись.</p>
+  <p class="text-2xl font-semibold">Онлайн-запись</p>
+  <p class="mt-3 max-w-[60ch] text-mute">Выберите врача, день и час и подтвердите запись.</p>
   <div class="mt-7 flex flex-wrap gap-3">
-    <a class="btn btn-book" href={directUrl(target)} target="_blank" rel="noopener">Открыть расписание</a>
+    <a class="btn btn-book" href={bookingUrl(target)}>Записаться</a>
     <a class="btn btn-white" href={clinic.phoneHref}>{clinic.phone}</a>
   </div>
 </div>
@@ -61,6 +63,8 @@
       <span class="spinner" aria-hidden="true"></span>
       <p class="text-mute">Загружаем свободное время</p>
     </div>
+  {:else if status === 'closed'}
+    <div class="absolute inset-0 grid place-content-center bg-white px-6"><button class="btn btn-book" onclick={start}>Показать расписание</button></div>
   {:else if status === 'error'}
     <div class="px-6 py-12 sm:px-10" role="alert">
       <p class="text-2xl font-semibold">Расписание не загрузилось</p>

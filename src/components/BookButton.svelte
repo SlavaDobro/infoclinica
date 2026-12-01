@@ -1,6 +1,6 @@
 <script lang="ts">
   import { infoclinica, type Target } from '../config';
-  import { directUrl, openWidget } from '../lib/infoclinica';
+  import { bookingUrl, directUrl, openWidget } from '../lib/infoclinica';
 
   let {
     target,
@@ -25,7 +25,7 @@
 
 <span class="inline-flex flex-col items-start gap-2">
   {#if infoclinica.mode === 'link'}
-    <a class="btn btn-{variant}" href={directUrl(target)} target="_blank" rel="noopener">{label}</a>
+    <a class="btn btn-{variant}" href={bookingUrl(target)}>{label}</a>
   {:else}
     <button class="btn btn-{variant}" onclick={open} aria-busy={status === 'loading'}>
       {status === 'loading' ? 'Открываем запись' : label}

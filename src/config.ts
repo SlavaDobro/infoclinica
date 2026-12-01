@@ -3,6 +3,8 @@ const env = import.meta.env;
 
 /** Что открыть в виджете. Пустые значения в адрес не попадают. */
 export interface Target {
+  filial?: string;
+  cashid?: string;
   departments?: string;
   doctors?: string;
   onlineMode?: string;
