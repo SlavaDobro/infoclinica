@@ -36,7 +36,7 @@ const path = Astro.url.pathname;
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" type="image/png" href={url('/favicon.png')} />
-    <link rel="preconnect" href={infoclinica.host} crossorigin="use-credentials" />
+    {infoclinica.mode === 'embed' && <link rel="preconnect" href={infoclinica.host} crossorigin="use-credentials" />}
   </head>
   <body class="flex min-h-screen flex-col">
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-4">К содержанию</a>

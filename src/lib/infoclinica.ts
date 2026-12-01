@@ -53,9 +53,6 @@ export function buildPath(target: Target): string {
   return query ? `schedule?${query}` : 'schedule';
 }
 
-/** Прямая ссылка на расписание: запасной путь, если виджет не открылся */
-export const directUrl = (target: Target) => `${infoclinica.host}/${buildPath(target)}`;
-
 /** Наша страница записи с тем же выбором. С кнопки она открывается окном (BookingWindow) */
 export function bookingUrl(target: Target) {
   const params = new URLSearchParams();

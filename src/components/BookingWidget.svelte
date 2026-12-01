@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { clinic, infoclinica, type Target } from '../config';
-  import { bookingUrl, directUrl, openWidget } from '../lib/infoclinica';
+  import { bookingUrl, openWidget } from '../lib/infoclinica';
 
   let { target, lazy = true }: { target: Target; lazy?: boolean } = $props();
 
@@ -69,22 +69,14 @@
     <div class="px-6 py-12 sm:px-10" role="alert">
       <p class="text-2xl font-semibold">Расписание не загрузилось</p>
       <p class="mt-3 max-w-[56ch] text-mute">
-        Проверьте интернет и отключите VPN: сервер записи доступен не из всех стран. Записаться можно и
-        в личном кабинете или по телефону.
+        Проверьте интернет и отключите VPN: сервер записи доступен не из всех стран. Записаться можно и по телефону.
       </p>
       <div class="mt-7 flex flex-wrap gap-3">
         <button class="btn btn-book" onclick={start}>Загрузить ещё раз</button>
-        <a class="btn btn-white" href={directUrl(target)} target="_blank" rel="noopener">Открыть личный кабинет</a>
         <a class="btn btn-white" href={clinic.phoneHref}>{clinic.phone}</a>
       </div>
     </div>
   {/if}
 </div>
 
-{#if status !== 'error'}
-  <p class="mt-4 text-sm text-mute">
-    Не видите расписание?
-    <a class="link" href={directUrl(target)} target="_blank" rel="noopener">Откройте его в новой вкладке</a>
-  </p>
-{/if}
 {/if}

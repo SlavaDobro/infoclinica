@@ -3,18 +3,17 @@
    * Виджет записи в окне поверх страницы. Открывается с любой кнопки (.btn), которая ведёт на /booking/.
    * Ссылка остаётся ссылкой: без скрипта и в новой вкладке открывается страница записи.
    * embed: настоящий виджет Инфоклиники. link (GitHub Pages): домен не разрешён демо-сервером,
-   * поэтому в окне тестовая запись и ссылка на настоящее расписание.
+   * поэтому в окне тестовая запись.
    */
   import { onMount, type Component } from 'svelte';
   import { clinic, infoclinica, type Target } from '../config';
-  import { directUrl, openWidget } from '../lib/infoclinica';
+  import { openWidget } from '../lib/infoclinica';
   import { url } from '../lib/url';
   import Dialog from './ui/Dialog.svelte';
 
   let open = $state(false);
   let view = $state<'loading' | 'wizard' | 'error'>('loading');
   let query = $state('');
-  let target = $state<Target>({});
   let Wizard = $state.raw<Component<{ query?: string; page?: boolean }> | null>(null);
 
   function toTarget(search: string): Target {
@@ -36,10 +35,9 @@
 
   async function show(search: string) {
     query = search;
-    target = toTarget(search);
     if (infoclinica.mode === 'embed') {
       open = false;
-      openWidget(target, null, {
+      openWidget(toTarget(search), null, {
         onError: () => {
           view = 'error';
           open = true;
@@ -74,10 +72,6 @@
 
 <Dialog bind:open title="Запись на приём" size="full">
   {#if view === 'wizard' && Wizard}
-    <p class="note mb-6">
-      Тестовая запись, в клинику она не отправляется.
-      <a class="link" href={directUrl(target)} target="_blank" rel="noopener">Настоящее расписание в Инфоклинике</a>
-    </p>
     <Wizard {query} page={false} />
   {:else if view === 'error'}
     <div role="alert">
@@ -85,7 +79,6 @@
       <p class="mt-2 text-mute">Проверьте интернет и отключите VPN: сервер записи доступен не из всех стран.</p>
       <div class="mt-6 flex flex-wrap gap-3">
         <button class="btn btn-book" onclick={() => show(query)}>Попробовать ещё раз</button>
-        <a class="btn btn-line" href={directUrl(target)} target="_blank" rel="noopener">Открыть в Инфоклинике</a>
         <a class="btn btn-line" href={clinic.phoneHref}>{clinic.phone}</a>
       </div>
     </div>

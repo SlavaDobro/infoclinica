@@ -164,7 +164,6 @@
       <div><dt class="text-sm text-mute">Где</dt><dd class="font-semibold">{done.online ? 'Онлайн консультация' : info?.name}</dd>{#if !done.online}<dd class="text-mute">{info?.address}</dd>{/if}</div>
       {#if done.price}<div><dt class="text-sm text-mute">Стоимость</dt><dd class="text-xl font-semibold">{rub(done.price)}</dd></div>{/if}
     </dl>
-    <p class="note mt-6">Запись тестовая: в клинику она не отправлена.</p>
     <div class="mt-6 flex flex-wrap gap-3 print:hidden">
       {#if portal.role === 'patient'}<a class="btn btn-book" href={url('/cabinet/records/')}>Мои записи</a>{:else}<button class="btn btn-book" onclick={() => portal.openLogin('/cabinet/records/')}>Войти и смотреть записи</button>{/if}
       <button class="btn btn-white" onclick={() => done && calendar(done)}>Добавить в календарь</button>

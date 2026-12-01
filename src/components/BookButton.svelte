@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { infoclinica, type Target } from '../config';
-  import { bookingUrl, directUrl, openWidget } from '../lib/infoclinica';
+  import { clinic, infoclinica, type Target } from '../config';
+  import { bookingUrl, openWidget } from '../lib/infoclinica';
 
   let {
     target,
@@ -33,8 +33,8 @@
   {/if}
   {#if status === 'error'}
     <span class="max-w-[36ch] text-sm" role="alert">
-      Запись не открылась.
-      <a class="underline underline-offset-4" href={directUrl(target)} target="_blank" rel="noopener">Открыть личный кабинет</a>
+      Запись не открылась. Попробуйте ещё раз или позвоните:
+      <a class="underline underline-offset-4" href={clinic.phoneHref}>{clinic.phone}</a>
     </span>
   {/if}
 </span>
